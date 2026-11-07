@@ -1,0 +1,62 @@
+# Off-policy evaluation
+
+`fairshare.ope` estimates what a target policy would have earned from a log written by a
+different policy, and is judged against a policy's own on-policy click rate on the Open
+Bandit Dataset (PLAN.md section 2.4). The estimators are written here, in
+`fairshare/ope/estimators.py`, and checked first against a synthetic log whose value is
+known in closed form (`tests/test_estimators_closed_form.py`).
+
+## Notation
+
+For row `i` with context `x_i`, logged action `a_i`, reward `r_i` and logging propensity
+`p_i`: the importance weight is `w_i = pi(a_i | x_i) / p_i`; a reward model gives
+`qhat(x, a)`; the direct-method term is `dm_i = sum_a pi(a | x_i) qhat(x_i, a)`; the
+residual is `res_i = r_i - qhat(x_i, a_i)`. On the Open Bandit Dataset the position (slot)
+is part of the context, so `pi` is the target's distribution over items at the row's slot.
+
+## The seven
+
+| Estimator | Value | Assumes | Fails when |
+|---|---|---|---|
+| IPS | `mean(w r)` | Every action the target can take has positive logging probability, and the propensities are right | Weights are large: unbiased, but the variance grows with them |
+| SNIPS | `sum(w r) / sum(w)` | As IPS | Small samples: biased, though consistent; usually much lower variance |
+| DM | `mean(dm)` | The reward model is right | The model is wrong: bias, which no amount of data removes |
+| DR | `mean(dm + w res)` | Either the model or the propensities are right | Both are wrong; variance still grows with the weights |
+| SNDR | `mean(dm) + sum(w res) / sum(w)` | As DR | As DR, with less variance from the weights |
+| Switch-DR (`tau`) | `mean(dm + w res 1[w <= tau])` | As DR on rows with small weights; the model alone on the rest | `tau` is badly chosen: DM's bias on the dropped rows |
+| DR-OS (`lambda`) | `mean(dm + w' res)`, `w' = lambda w / (w^2 + lambda)` | As DR, with large weights shrunk towards zero | `lambda` is badly chosen: shrinkage bias |
+
+`tau` and `lambda`, the reward model and its settings, and the bootstrap seed are fixed in
+the OPE seal before the on-policy truth can be read (`manifests/ope-seal.json`).
+
+## What the closed-form test checks
+
+On a finite synthetic problem (20 contexts, 5 actions, a skewed logging policy and a sharper
+target) the target's value is a finite sum, so each check has an exact answer:
+
+- Every estimator matches a hand-worked three-row log.
+- IPS is unbiased: the mean of 400 estimates is within 3.5 standard errors of the truth.
+- DM, DR and SNDR are exact (to 1e-12) when handed the true reward model and the rewards
+  carry no noise.
+- DR with the true model is unbiased and has lower variance than IPS; with a badly
+  miscalibrated model, DM is biased and DR is not.
+- Switch-DR and DR-OS reduce to DR and DM at their limits.
+- A model-based estimator asked for without a model returns NaN, not a number.
+- The 95% percentile bootstrap interval for IPS covers the truth between 90% and 99% of the
+  time over 200 logs, when the largest weight stays below 80.
+
+## A limitation the tests state
+
+The percentile bootstrap undercovers when the weights are heavy-tailed. With logging
+propensities down to 0.00045 (weights past 300), the 95% interval covered the truth in 72.5%
+of 120 synthetic logs. A test keeps that measurement. It matters for the Open Bandit
+Dataset only in one direction: the uniform-random logs have propensity 1/80 for every item
+at every slot, so no weight there exceeds 80, which is the regime the coverage test passes
+in. The Thompson sampling logs' Monte Carlo propensities are never used for an estimate
+(docs/data.md).
+
+## Intervals
+
+Every interval is a percentile bootstrap over rows, 95%. All seven estimators are computed
+on the same resampled rows in each replicate, so their differences are paired, which is what
+deciding whether two estimators can be told apart needs.
