@@ -26,6 +26,7 @@ dependencies = [
   "lightgbm>=4.5,<5.0",     # the DM and DR reward model, and 01's T-learner recipe
   "scikit-learn>=1.6,<2.0", # the logistic outcome model; LightGBM's sklearn API needs it
   "typer>=0.15,<1.0",       # the fairshare CLI; pre-1.0, so the ceiling is the next major
+  "pyyaml>=6.0,<7.0",       # reads obp's production Bernoulli TS priors, published as YAML
 ]
 
 [project.optional-dependencies]
@@ -57,6 +58,7 @@ dev = [
   "mypy>=1.13,<2.0",
   "ruff>=0.8,<1.0",
   "scipy-stubs>=1.14,<2.0",
+  "types-pyyaml>=6.0,<7.0",
 ]
 
 [tool.hatch.metadata]
