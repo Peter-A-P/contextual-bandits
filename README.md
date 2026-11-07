@@ -23,11 +23,13 @@ Nothing is measured yet. The plan was written before the first line of code
 value estimated from the uniform-random logs, against the click rate it earned on its own logs.
 Estimator settings sealed before the truth was read; the seal's hash is printed here.
 
+<!-- ope-table:start -->
 | Campaign | Estimator | Estimated click rate | On-policy click rate | Relative error (95% CI) |
 |---|---|---|---|---|
 | All | IPS, SNIPS, DM, DR, SNDR, switch-DR, DR-OS | | | |
 | Men's | IPS, SNIPS, DM, DR, SNDR, switch-DR, DR-OS | | | |
 | Women's | IPS, SNIPS, DM, DR, SNDR, switch-DR, DR-OS | | | |
+<!-- ope-table:end -->
 
 **Does learning while sending beat a fixed split?** Hillstrom semi-synthetic simulator, 200
 seeds, under two outcome models; replay on Hillstrom's real randomised arms beside it.
