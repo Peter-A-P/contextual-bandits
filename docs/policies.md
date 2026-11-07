@@ -35,9 +35,21 @@ probability of that choice has no closed form. Here each decision takes `n_draws
 draws (256 by default, at least 100), states how often each action wins across them, and
 then samples the action from that distribution. That is a different randomised policy from
 the textbook one, but a fully specified one, and its propensities are exact. As `n_draws`
-grows it converges to the textbook policy; at 256 the two choose with the same probabilities
-to within a few percentage points. An action that wins none of the draws has probability
+grows it converges to the textbook policy. At 256 draws each stated probability is a
+frequency whose standard error is at most about three percentage points (`sqrt(0.25 / 256)`)
+around the textbook policy's. An action that wins none of the draws has probability
 zero on that decision, which off-policy evaluation of a later policy has to respect.
 
 Still to come in week 2: the fixed A/B test that commits, neural-linear Thompson sampling,
 and Vowpal Wabbit's `--cb_explore_adf`.
+
+## Replay on real responses
+
+`fairshare.env.replay` is the rejection-sampling replay of Li, Chu, Langford and Wang
+(2011). The policy sees the uniform log in order and chooses on every row; a row is kept
+only when its choice agrees with the logged action, and only then does it see the reward
+and learn. Because the log was uniform, the kept rows are an unbiased sample of what the
+policy would have met, and about one row in K is kept (a third on Hillstrom). A log whose
+propensities are not all `1 / K` is refused. The toy test replays a fixed policy with a
+known value of 0.55 on 60,000 rows and checks the value within three standard errors and
+the kept share within a percentage point of a third.
