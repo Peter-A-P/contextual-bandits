@@ -5,3 +5,17 @@
 # A digest is recorded once, by 'fairshare data fetch KEY --record', on the first download,
 # and only after the content check passes (the Open Bandit Dataset's per-campaign row counts
 # against the paper's Table 1). After that a mismatch is an error, never a re-record.
+e8ec18196582a5937381a1776382ca940689b90a18d2dcd1fb635be6df614d78  open_bandit_dataset.zip
+81a54fbdc184021ccc62ab97de81ec35461c032e3d7f99ccaa0a9745f732d251  obp/prior_bts.yaml
+7168295b6e0a9eabcf3392320a5dd434e542b68e705d5cd9491499af589812f1  obd-sample/random/all/all.csv
+eba04cc23d5f130a93ff174c5392986882b94c3839433cb8143870eaa6221358  obd-sample/random/all/item_context.csv
+ede6d08c6877f99cd3770f7d09e26c738e6aa6de4445ccccfb1356ba5d06b1eb  obd-sample/random/men/men.csv
+6d855c2b7e917d0448d71bbe62c023147495882c0fdc8c41e86fef86abf9fe09  obd-sample/random/men/item_context.csv
+e65f3bd3beb17664fa69cc129bf7bf852a775f8ffa630506e505fc905315bb34  obd-sample/random/women/women.csv
+b1ca4905f97703d196004f2ad4552c1e90c2afad8b50688d333b0d2dc0b33147  obd-sample/random/women/item_context.csv
+0ad874e4dbf6902f0845dd478ad8dde5ef6903583d3ffaace78411bdad064106  obd-sample/bts/all/all.csv
+5d4359ba1cfa3ae88f0f1bae66bd633859fe6323817183632ee57b83539d9153  obd-sample/bts/all/item_context.csv
+db6d1f7ed2d591ba521533e45286d4c1fba7fe57a8ad2e80342210335f43c527  obd-sample/bts/men/men.csv
+3b411ed6b0471316321a6b93f4f756bb25888eac6218cd71d0b603d41d85732d  obd-sample/bts/men/item_context.csv
+e5d1b49a39b608585a2f3014a3f54970430cd37a495c1b73fceb85cdf428a5b8  obd-sample/bts/women/women.csv
+a56295bad066a558eb783055afd9279f5f4e209a4776eafc22151c53f0ac89d4  obd-sample/bts/women/item_context.csv

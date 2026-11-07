@@ -28,6 +28,10 @@ The paper's Appendix D, "Terms of use and License":
 > "Open Bandit Dataset is published under CC BY 4.0. license, which means everyone can use
 > this dataset for non-commercial research purposes."
 
+The zip's own README (its VERSION file reads "08/18/2020 Open Bandit Dataset 1.0"):
+
+> "This dataset is licensed under CC BY 4.0."
+
 The dataset's web page states no licence. Its only sentence about use is in Japanese:
 
 > 大学など公共の研究機関・研究者が研究目的で利用できるよう、ZOZOTOWN・WEARなどから取得されたデータを公開します
@@ -62,9 +66,25 @@ paper's Table 1, as published:
 | Women's | Random | 864,585 | 46 | 50 | 0.48% ± 0.014 | 1.39 |
 | Women's | Bernoulli TS | 7,765,497 | 46 | 50 | 0.64% ± 0.056 | 1.84 |
 
-The six rows sum to 26,703,169 records. The table's notes: the interval is "calculated based
+The six rows sum to 26,703,169 records. Every arXiv version, v1 to v5, prints the same
+table. The table's notes: the interval is "calculated based
 on the normal approximation of the Bernoulli sampling", and relative CTR is against the
-Random policy on the All campaign. The loader asserts these record counts exactly.
+Random policy on the All campaign. The loader asserts these record counts exactly, with one exception found on the first
+conversion (2026-11-07):
+
+| File | Table 1 | The published file | Difference |
+|---|---:|---:|---:|
+| `bts/all/all.csv` | 12,168,084 | 12,357,200 | +189,116 (1.55%) |
+
+The other five files match Table 1 to the row. The extra rows are not an artefact of
+parsing: the file's index runs 0 to 12,357,199 without a gap, the timestamps cover the seven
+days 2019-11-24 to 2019-11-30, all 80 items appear and the three slots are balanced
+(4,118,481, 4,119,618 and 4,119,101 rows). Nothing in the zip's README or the paper explains
+the difference. It was found before the seal and without reading the click column. The loader
+checks that file against its own count, which is committed in `manifests/obd.json` beside
+Table 1's, so any change to the file still fails the check. The All campaign's Thompson log
+carries only the on-policy truth, so the difference is stated beside that truth in the
+results, together with the paper's own figure for its click rate (0.50%).
 
 Columns of each `{policy}/{campaign}/{campaign}.csv` in the sample (an unnamed pandas index,
 then): `timestamp`, `item_id`, `position`, `click`, `propensity_score`, `user_feature_0` to
@@ -127,6 +147,6 @@ Suburban as `Surburban`; the loader keeps the source spelling, as 01 does.
 | Check | Open Bandit Dataset | Hillstrom |
 |---|---|---|
 | SHA-256 of the downloaded file against the committed digest | Yes | Yes, 01's digest |
-| Row counts against the publisher's figures | Table 1, per campaign and policy | 64,000 rows, and each arm within 1% of a third |
+| Row counts against the publisher's figures | Table 1, per campaign and policy; the All campaign's Thompson log against its own count, as above | 64,000 rows, and each arm within 1% of a third |
 | Propensities | Present on every row, in (0, 1] | One third, by design |
 | Manifest written to `manifests/` | Yes | Yes |

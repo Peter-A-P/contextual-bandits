@@ -11,7 +11,11 @@ from pathlib import Path
 from itx.data.registry import source as itx_source
 
 CHECKSUM_RESOURCE = "checksums.sha256"
-OBP_RAW = "https://raw.githubusercontent.com/st-tech/zr-obp/master"
+#: The Open Bandit Pipeline repository at a fixed commit (master's head since 2022-11-05,
+#: checked 2026-11-07), so neither its sample nor its priors can change under a digest.
+OBP_COMMIT = "8cbd5fa4558b7ad2ba4781546d6604e4cc3e07c4"
+OBP_RAW = f"https://raw.githubusercontent.com/st-tech/zr-obp/{OBP_COMMIT}"
+OBP_LICENCE = "Apache 2.0, Copyright 2020 Yuta Saito, Yusuke Narita, and ZOZO Technologies"
 OBD_LICENCE = "CC BY 4.0, read as non-commercial research use (paper, Appendix D)"
 POLICIES = ("random", "bts")
 CAMPAIGNS = ("all", "men", "women")
@@ -58,6 +62,14 @@ def _sources() -> dict[str, Source]:
             url=hill.url,
             licence=hill.licence,
             digest=hill.expected_sha256,
+        ),
+        # The Beta priors ZOZOTOWN's Bernoulli Thompson sampling started the data
+        # collection with, as obp ships them to replicate the production policy.
+        "obp-prior-bts": Source(
+            key="obp-prior-bts",
+            filename="obp/prior_bts.yaml",
+            url=f"{OBP_RAW}/obp/policy/conf/prior_bts.yaml",
+            licence=OBP_LICENCE,
         ),
     }
     # The Open Bandit Pipeline repository's sample, 10,000 rows per campaign and policy by

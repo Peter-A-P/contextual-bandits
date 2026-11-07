@@ -1,0 +1,51 @@
+{
+  "files": {
+    "bts/all": {
+      "items": 80,
+      "rows": 12357200,
+      "table_1_rows": 12168084,
+      "zip_member_bytes": 6321017454,
+      "zip_member_crc32": 1978923550
+    },
+    "bts/men": {
+      "items": 34,
+      "rows": 4077727,
+      "table_1_rows": 4077727,
+      "zip_member_bytes": 1332891122,
+      "zip_member_crc32": 90067629
+    },
+    "bts/women": {
+      "items": 46,
+      "rows": 7765497,
+      "table_1_rows": 7765497,
+      "zip_member_bytes": 2913666740,
+      "zip_member_crc32": 3772198802
+    },
+    "random/all": {
+      "items": 80,
+      "rows": 1374327,
+      "table_1_rows": 1374327,
+      "zip_member_bytes": 695501426,
+      "zip_member_crc32": 2638050075
+    },
+    "random/men": {
+      "items": 34,
+      "rows": 452949,
+      "table_1_rows": 452949,
+      "zip_member_bytes": 151946449,
+      "zip_member_crc32": 2126893868
+    },
+    "random/women": {
+      "items": 46,
+      "rows": 864585,
+      "table_1_rows": 864585,
+      "zip_member_bytes": 331703218,
+      "zip_member_crc32": 3966712660
+    }
+  },
+  "recorded": "2026-11-07",
+  "source": "https://research.zozo.com/data_release/open_bandit_dataset.zip",
+  "zip_bytes": 412931917,
+  "zip_sha256": "e8ec18196582a5937381a1776382ca940689b90a18d2dcd1fb635be6df614d78",
+  "zip_version": "08/18/2020 Open Bandit Dataset 1.0"
+}
