@@ -83,3 +83,28 @@ setting from the verified seal:
 The switch threshold (10) and the shrinkage parameter (100) were chosen from the weights,
 which need no click, and the reward model was tried once on the Men's uniform log. The
 seal's `rationale` field says why each value was chosen.
+
+## What the estimates are for
+
+Two calculations are added on top of the sealed protocol. Neither has a setting of its own,
+so neither needs a new seal (`fairshare.ope.decision`).
+
+**The cost of choice.** On OBD the only policies with an on-policy truth are the logging
+policy (uniform random) and the target (Bernoulli TS). Each estimator's choice is the target
+when its estimate beats the uniform log's own click rate, and uniform random otherwise. The
+reward given up is the true gap between the two when the choice is wrong and zero when it
+is right. Per bootstrap replicate the baseline is computed on the same rows as the estimate,
+so the share of replicates that choose wrongly is a paired quantity.
+
+**The separating sample size.** When two estimators cannot be told apart, the question
+becomes how much data would tell them apart. The difference in their absolute errors is a
+difference in bias, which does not shrink with more rows, while its bootstrap spread `s`
+shrinks as one over the square root of the rows (a test checks this on a synthetic log).
+The pair separates once `z * s * sqrt(n / rows) < |d|`, so
+
+    rows = n * (z * s / |d|) ** 2
+
+where `n` is the uniform log's rows and `z` is 1.96. The range shown beside it puts each end
+of the difference's interval in place of `d`; when that interval contains zero the upper
+end is unbounded. It is a plug-in range, not an interval with a coverage guarantee, and it
+assumes the truth log grows in proportion.
