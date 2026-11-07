@@ -298,12 +298,11 @@ model vendor is called. The site is on the Azure Static Web Apps free tier.
 | Demo site | Azure Static Web Apps free tier | 0 | 0 |
 | **Total** | | **9.00** | **about 12** |
 
-Budgeted **CA$5 to 25**, outside the plan's CA$2,110 as 13 to 17 are, drawing on the monthly
-allowance directly. The top of the range is the sweeps running three times as long as
+Expected range **CA$5 to 25**. The top of the range is the sweeps running three times as long as
 estimated, which is what happened to 15's first estimate. If they run over, the 200 reporting
 seeds go to 100 first (wider intervals, stated), then the second outcome model's sweeps are
-narrowed to the policies the first model ranks top. Actuals go to STATUS in the plan
-repository next to this estimate.
+narrowed to the policies the first model ranks top. Actual spend is recorded next to this
+estimate when the bills arrive, never by editing the estimate.
 
 ## 8. Handover and reuse
 
