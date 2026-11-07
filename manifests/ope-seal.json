@@ -1,0 +1,54 @@
+{
+  "bootstrap": {
+    "level": 0.95,
+    "n_boot": 1000,
+    "seed": 20261108,
+    "truth_seed": 20261109
+  },
+  "campaigns": [
+    "all",
+    "men",
+    "women"
+  ],
+  "dr_os_lambda": 100.0,
+  "estimators": [
+    "ips",
+    "snips",
+    "dm",
+    "dr",
+    "sndr",
+    "switch-dr",
+    "dr-os"
+  ],
+  "protocol": "Value of ZOZOTOWN's production Bernoulli TS (obp's production priors, top three of one Beta draw per item) estimated from each campaign's uniform-random log, against the click rate of that campaign's Bernoulli TS log. Per-row value at the row's slot.",
+  "rationale": {
+    "dr_os_lambda": "Halves a weight of 10 and moves weights below 3 by under 10%: mild shrinkage, fixed rather than tuned, because a data-driven choice would need a criterion this protocol does not have before the truth.",
+    "reward_model": "Tried once on the Men's uniform log before the seal (AUC 0.651); not tuned. The bootstrap resamples rows with qhat fixed.",
+    "switch_dr_tau": "About the 99th percentile of the target's weights on the All campaign's uniform log (15.9; max 19.6); drops the correction on about 1% of rows. Chosen from the weights, which need no click, before any truth was read."
+  },
+  "reward_model": {
+    "features": "user_feature_0..3 (codes), position, item_id, item_feature_0..3, the user's affinity for the item",
+    "fold_seed": 20261110,
+    "kind": "LightGBM binary classifier, cross-fitted",
+    "lgb": {
+      "colsample_bytree": 1.0,
+      "learning_rate": 0.03,
+      "min_child_samples": 200,
+      "n_estimators": 300,
+      "n_jobs": -1,
+      "num_leaves": 15,
+      "random_state": 20261111,
+      "reg_lambda": 1.0,
+      "subsample": 1.0,
+      "verbose": -1
+    },
+    "n_folds": 3
+  },
+  "switch_dr_tau": 10.0,
+  "target_policy": {
+    "n_sim": 1000000,
+    "prior_file": "obp/policy/conf/prior_bts.yaml at obp commit 8cbd5fa",
+    "prior_file_sha256": "81a54fbdc184021ccc62ab97de81ec35461c032e3d7f99ccaa0a9745f732d251",
+    "seed": 20261107
+  }
+}
