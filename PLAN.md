@@ -1,6 +1,6 @@
 # Plan: Learn Which Message Works, While Sending It
 
-**Written:** 2026-11-07, before the first line of code. **Status:** plan only, nothing built.
+**Written:** 2026-11-07, before the first line of code. **Status:** approved 2026-11-07; week 1 under way.
 **Build:** four weeks of evenings and weekends plus one of slack; the weeks in section 6 are
 relative, not dated, and start when the plan is approved. **Package:** `fairshare`
 (provisional, section 13). **Repository:** `contextual-bandits`.
@@ -189,7 +189,7 @@ two cannot drift.
 | OBD user features | Anonymised codes | No segment analysis on OBD; segments come from Hillstrom only |
 | Hillstrom fields and arms | Three equal randomised arms; zip code type Urban, Suburban, Rural; distributed by TensorFlow Datasets and scikit-uplift as well as the original URL | As planned; the original URL with 01's checksum is the source of record |
 | RLlib still ships contextual bandits | Its LinUCB and linear Thompson sampling lived in `rllib_contrib`, which a pull request opened 2024-11-05 removes; maintainers advise pinning an old Ray to keep them. Which release dropped them was not confirmed | Policies written here; Ray used for Tune and parallel seeds only |
-| Vowpal Wabbit Python wheels and maintenance | Still releasing on PyPI (9.11.x, a release with publish attestations dated 2026-09-23); CPython 3.12 wheels confirmed for 9.11.7 on Windows, Linux and macOS; 3.13 wheels not confirmed | Python 3.12 for this repository, not 3.13 as most of the portfolio uses; VW pinned to 9.11 |
+| Vowpal Wabbit Python wheels and maintenance | Still releasing on PyPI (9.11.x, a release with publish attestations dated 2026-09-23). Rechecked on PyPI's JSON API the same day, after the plan was written: 9.11.7, 9.11.8 and 9.11.9 all publish CPython 3.13 wheels for Windows (win_amd64), Linux (manylinux_2_28 x86_64 and aarch64) and macOS | Python 3.13 for this repository, as the rest of the portfolio uses; VW pinned to 9.11. The first reading (3.13 wheels not confirmed, so 3.12) was wrong and would have broken the `itx` dependency, which declares `requires-python >=3.13,<3.14` at `v0.1.0` |
 | Open Bandit Pipeline (`obp`) maintenance | The official package's latest release could not be confirmed (a third-party snapshot lists 0.5.7); an unofficial fork `sb-obp` exists | `obp` is used as a cross-check of the estimators in a test, not as a dependency of the reported numbers; the estimators are written here and tested against it on the sample |
 | Ray on Windows | Beta, single node, not for production | Sweeps on a Linux spot instance |
 
@@ -324,7 +324,7 @@ already takes a "treated or not" mask.
 | Hillstrom has no formal licence | As 01: fetched from the original URL, never redistributed, attribution in the README |
 | The segments read as protected classes | The caption says they are customer segments the data records; no claim about discrimination is made; section 2.9 |
 | The cap needs regret, which a deployment cannot observe | Said in the README; an estimated-regret cap is deferred |
-| Ray on Windows; Vowpal Wabbit wheels on Python 3.13 | Sweeps in a Linux container on the rented instance; Python 3.12, VW pinned to 9.11 (section 3.1) |
+| Ray on Windows; Vowpal Wabbit wheels | Sweeps in a Linux container on the rented instance; Python 3.13, VW pinned to 9.11, whose 3.13 wheels were confirmed on PyPI (section 3.1) |
 | `obp` is not maintained | Not a dependency of any reported number; used in one cross-check test on its sample |
 | The Thompson policy's propensities on OBD are Monte Carlo estimates | Named in the caption; the uniform-random logs (exact propensities) carry the estimates, the Thompson logs carry only the truth |
 | An instance left running | The watchdog terminates an instance idle for thirty minutes, written before the first rental |

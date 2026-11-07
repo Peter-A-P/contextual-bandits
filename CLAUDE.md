@@ -6,7 +6,7 @@ Bandit Dataset and on the Hillstrom email experiment; regret and the crossover w
 A/B test, off-policy estimator error against on-policy truth, the burden of exploration by
 customer segment with a capped policy and its cost, and detection lag after sealed regime
 shifts. The plan is in [PLAN.md](PLAN.md); the diagrams in
-[docs/architecture.md](docs/architecture.md). Status: plan only, nothing built (2026-11-07).
+[docs/architecture.md](docs/architecture.md). Status: plan approved 2026-11-07; week 1 under way.
 
 ## Read first
 
@@ -20,7 +20,8 @@ shifts. The plan is in [PLAN.md](PLAN.md); the diagrams in
 
 ## Engineering standard
 
-- Python 3.12 (not 3.13: Vowpal Wabbit's 3.13 wheels were not confirmed on 2026-11-07).
+- Python 3.13, as the rest of the portfolio. `itx` v0.1.0 requires it, and Vowpal Wabbit
+  9.11.7 onward ships 3.13 wheels (checked on PyPI 2026-11-07, PLAN.md section 3.1).
   Typed throughout; `mypy --strict` and `ruff` clean in CI.
 - Tests that fail meaningfully: the closed-form estimator test, the seal, the replay on a toy
   log, propensities on every decision, the shift schedule's hash, the capped wrapper, and

@@ -1,0 +1,111 @@
+[build-system]
+requires = ["hatchling>=1.25,<2.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fairshare"
+version = "0.0.1"
+description = "Contextual bandits measured: regret against a fixed A/B test, off-policy estimator error against on-policy truth, who pays for exploration, and detection lag after sealed shifts"
+readme = "README.md"
+# 3.13 because itx v0.1.0 declares >=3.13,<3.14 and Hillstrom's URL, checksum and schema
+# are imported from it; Vowpal Wabbit ships 3.13 wheels from 9.11.7 (PLAN.md section 3.1).
+requires-python = ">=3.13,<3.14"
+authors = [{ name = "Peter Parker" }]
+keywords = ["contextual-bandits", "off-policy-evaluation", "thompson-sampling", "experimentation"]
+
+# Every pin is a major-version ceiling: these libraries break API across majors and the
+# results tables have to reproduce from one command later. The floor is the oldest version
+# whose API this code uses.
+dependencies = [
+  # Hillstrom's source of record: URL, SHA-256, schema and encodings, so this project and
+  # 01 provably read the same file (PLAN.md section 3). Pinned to the tag, not a branch.
+  "itx @ git+https://github.com/Peter-A-P/intervention-targeting-engine@v0.1.0",
+  "numpy>=2.1,<3.0",        # every estimator and policy; 2.x for the Generator-only API used
+  "polars>=1.9,<2.0",       # the loaders' data layer, as in itx; 1.x API is stable
+  "scipy>=1.14,<2.0",       # normal quantiles for intervals and the power calculation
+  "lightgbm>=4.5,<5.0",     # the DM and DR reward model, and 01's T-learner recipe
+  "scikit-learn>=1.6,<2.0", # the logistic outcome model; LightGBM's sklearn API needs it
+  "typer>=0.15,<1.0",       # the fairshare CLI; pre-1.0, so the ceiling is the next major
+]
+
+[project.optional-dependencies]
+# Arrive with the weeks that need them (PLAN.md section 6), so week 1's install stays small.
+# Declared now so the lock proves the whole stack resolves on 3.13 before any is used.
+policies = [
+  "torch>=2.5,<3.0",          # neural-linear Thompson sampling, CPU only
+  "vowpalwabbit>=9.11,<9.12", # cb_explore_adf baseline; 9.11 is the line with 3.13 wheels
+]
+sweep = [
+  "ray[tune]>=2.40,<3.0",     # Tune for sweeps and core for parallel seeds, Linux only in use
+  "optuna>=4.0,<5.0",         # Tune's search algorithm
+]
+online = [
+  "fastapi>=0.115,<1.0",      # the decision endpoint; pre-1.0, ceiling at the next major
+  "uvicorn>=0.30,<1.0",       # its server
+  "redis>=5.0,<7.0",          # policy state and the decision log; 6.x client still speaks 5.x
+]
+
+[project.scripts]
+fairshare = "fairshare.cli:app"
+
+[project.urls]
+Homepage = "https://github.com/Peter-A-P/contextual-bandits"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3,<9.0",
+  "mypy>=1.13,<2.0",
+  "ruff>=0.8,<1.0",
+  "scipy-stubs>=1.14,<2.0",
+]
+
+[tool.hatch.metadata]
+allow-direct-references = true  # the itx git dependency
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fairshare"]
+
+[tool.ruff]
+line-length = 96
+target-version = "py313"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "N", "UP", "B", "A", "C4", "PT", "SIM", "PTH", "RUF", "ANN", "D"]
+ignore = [
+  "D107",  # __init__ docstring; the class docstring covers it
+  "D203",  # incompatible with D211
+  "D213",  # incompatible with D212
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Test names are the documentation; annotating every fixture adds noise mypy already checks.
+"tests/*" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "D100", "D101", "D102", "D103"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+files = ["src", "tests"]
+mypy_path = "src"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+[[tool.mypy.overrides]]
+# No type stubs published.
+module = ["lightgbm.*", "sklearn.*", "vowpalwabbit.*", "ray.*", "optuna.*", "itx.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+  "slow: needs a real dataset download; skipped unless --run-slow",
+]
