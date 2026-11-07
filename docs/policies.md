@@ -20,6 +20,7 @@ the same decisions, which a test checks for every policy.
 | Policy | Module | What it does | Its propensity |
 |---|---|---|---|
 | Uniform random | `uniform.py` | Every action with probability one over the number of actions | Exactly `1 / K` |
+| Fixed test, then commit | `abtest.py` | Uniform for `n_per_arm * K` played rounds, then the arm with the highest observed mean for everyone. `n_per_arm` comes from the two-proportion formula at alpha 0.05 and 80% power for the two rates it is sized to tell apart; on Hillstrom those are the best two arms' observed visit rates. No correction for three arms | `1 / K` while testing, then one |
 | Epsilon-greedy | `egreedy.py` | The best per-action ridge estimate with probability `1 - epsilon`, uniform otherwise | `1 - epsilon` shared by the tied best, plus `epsilon / K` on every action; never below `epsilon / K` |
 | LinUCB (disjoint) | `linucb.py` | The highest `mean + alpha * sqrt(x^T A^-1 x)` per action (Li, Chu, Langford and Schapire, 2010) | One, or one over the tied actions. Its own log is the least evaluable afterwards: an action it never takes has no support |
 | Bernoulli Thompson sampling | `thompson.py` | Beta posterior per action, context ignored | See below |
@@ -40,8 +41,7 @@ frequency whose standard error is at most about three percentage points (`sqrt(0
 around the textbook policy's. An action that wins none of the draws has probability
 zero on that decision, which off-policy evaluation of a later policy has to respect.
 
-Still to come in week 2: the fixed A/B test that commits, neural-linear Thompson sampling,
-and Vowpal Wabbit's `--cb_explore_adf`.
+Still to come in week 2: neural-linear Thompson sampling and Vowpal Wabbit's `--cb_explore_adf`.
 
 ## Replay on real responses
 

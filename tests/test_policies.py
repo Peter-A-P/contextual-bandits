@@ -5,6 +5,7 @@ from collections.abc import Callable
 import numpy as np
 import pytest
 
+from fairshare.policies.abtest import FixedTest, sample_size_per_arm
 from fairshare.policies.base import Decision, Policy, draw
 from fairshare.policies.egreedy import EpsilonGreedy
 from fairshare.policies.linear import RidgeArms
@@ -16,6 +17,7 @@ K, D = 3, 4
 
 FACTORIES: dict[str, Callable[[int], Policy]] = {
     "uniform": lambda s: Uniform(K, seed=s),
+    "fixed-test": lambda s: FixedTest(K, n_per_arm=100, seed=s),
     "egreedy": lambda s: EpsilonGreedy(K, D, epsilon=0.1, seed=s),
     "linucb": lambda s: LinUCB(K, D, alpha=1.0, seed=s),
     "bernoulli-ts": lambda s: BernoulliThompson(K, seed=s),
@@ -101,3 +103,19 @@ def test_the_ridge_update_matches_a_direct_solve():
 def test_thompson_refuses_too_few_draws_to_state_a_propensity():
     with pytest.raises(ValueError, match="n_draws"):
         BernoulliThompson(K, seed=0, n_draws=1)
+
+
+def test_the_sample_size_matches_the_textbook_value():
+    # 0.10 against 0.15 at alpha 0.05 and 80% power: 686 per arm (Fleiss, without the
+    # continuity correction).
+    assert sample_size_per_arm(0.10, 0.15) == 686
+    assert sample_size_per_arm(0.15, 0.10) == 686
+    assert sample_size_per_arm(0.10, 0.15, power=0.9) > 686
+
+
+def test_the_fixed_test_explores_uniformly_then_commits_to_the_best_observed_arm():
+    policy = FixedTest(K, n_per_arm=200, seed=0)
+    decisions = _run(policy, rounds=1200, seed=6)
+    assert all(d.propensity == pytest.approx(1 / K) for d in decisions[:600])
+    assert policy.committed == 2
+    assert all(d.action == 2 and d.propensity == 1.0 for d in decisions[601:])
