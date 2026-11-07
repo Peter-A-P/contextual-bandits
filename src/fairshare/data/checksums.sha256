@@ -1,0 +1,7 @@
+# SHA-256 of every raw file this package downloads, in the format sha256sum -c reads.
+# The files are never committed (docs/data.md); these digests are. Hillstrom's digest is
+# not here: it is imported from itx v0.1.0, so both projects check the same one.
+#
+# A digest is recorded once, by 'fairshare data fetch KEY --record', on the first download,
+# and only after the content check passes (the Open Bandit Dataset's per-campaign row counts
+# against the paper's Table 1). After that a mismatch is an error, never a re-record.
