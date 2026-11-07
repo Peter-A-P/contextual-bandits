@@ -63,11 +63,13 @@ def separating_rows(
     ends = sorted((abs(low), abs(high)))
     straddles = low <= 0.0 <= high
     rows = needed(diff_point)
-    return {
-        "rows": rows,
-        "range": (needed(ends[1]), math.inf if straddles else needed(ends[0])),
-        "multiple": rows / n_rows,
-    }
+    if straddles:
+        # The pair has not separated at n_rows, so no fewer rows can be what it needs.
+        rows = max(rows, float(n_rows))
+        span = (max(needed(ends[1]), float(n_rows)), math.inf)
+    else:
+        span = (needed(ends[1]), needed(ends[0]))
+    return {"rows": rows, "range": span, "multiple": rows / n_rows}
 
 
 def cost_of_choice(

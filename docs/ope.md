@@ -106,5 +106,6 @@ The pair separates once `z * s * sqrt(n / rows) < |d|`, so
 
 where `n` is the uniform log's rows and `z` is 1.96. The range shown beside it puts each end
 of the difference's interval in place of `d`; when that interval contains zero the upper
-end is unbounded. It is a plug-in range, not an interval with a coverage guarantee, and it
+end is unbounded, and neither the value nor the lower end goes below `n`, since the pair has
+not separated at `n`. It is a plug-in range, not an interval with a coverage guarantee, and it
 assumes the truth log grows in proportion.

@@ -145,6 +145,8 @@ def write_readme(root: Path | None = None) -> list[str]:
 def _rows(value: float | None) -> str:
     if value is None or math.isinf(value):
         return "unbounded"
+    if value >= 1e12:
+        return f"{value / 1e12:.1f}T"
     if value >= 1e9:
         return f"{value / 1e9:.1f}B"
     if value >= 1e6:

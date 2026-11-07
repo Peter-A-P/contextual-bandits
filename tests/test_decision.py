@@ -37,6 +37,7 @@ def test_a_pair_whose_interval_holds_zero_has_no_upper_bound():
     out = decision.separating_rows(0.001, reps, n_rows=1000)
     assert out["multiple"] > 100
     assert out["range"][1] == math.inf
+    assert out["range"][0] >= 1000
     assert decision.separating_rows(0.0, reps, n_rows=1000)["rows"] == math.inf
 
 
@@ -94,3 +95,11 @@ def test_the_wrong_choice_gives_up_the_true_gap():
     assert out["wrong_share"] > 0.99
     low, high = out["given_up_ci"]
     assert low < 0.001 < high
+
+
+def test_a_pair_not_yet_apart_never_needs_fewer_rows_than_it_has():
+    # A wide interval that still holds zero: its far end alone would say "fewer rows".
+    reps = _normal(0.004, 0.01)
+    out = decision.separating_rows(0.004, reps, n_rows=1000)
+    assert out["range"][0] == 1000
+    assert out["rows"] >= 1000
