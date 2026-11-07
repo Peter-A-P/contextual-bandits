@@ -9,7 +9,7 @@ changed after the truth is seen. The steps, per campaign:
 3. The seven estimates, and bootstrap replicates over rows, all seven on the same rows.
 4. The truth: the Thompson log's own click rate, with its replicates.
 5. Relative error ``(estimate - truth) / truth`` per replicate pair, and its interval.
-6. What the estimates lead to (``decision``): each estimator's choice between the target and
+6. What the estimates lead to (``choice``): each estimator's choice between the target and
    the uniform policy that logged the data, the reward that choice gives up, and for each
    pair of estimators the rows at which they would separate. Neither has a setting.
 
@@ -29,7 +29,7 @@ import numpy as np
 from fairshare.data import obd
 from fairshare.data.fetch import fetch, sha256_of
 from fairshare.data.registry import repo_root
-from fairshare.ope import decision, seal, truth
+from fairshare.ope import choice, seal, truth
 from fairshare.ope import estimators as est
 from fairshare.ope.feedback import LoggedFeedback
 from fairshare.ope.obd_policy import (
@@ -80,12 +80,12 @@ def run_campaign(campaign: obd.Campaign) -> dict[str, Any]:
     # row counts once, so adding it leaves the estimators' replicates as they were.
     reps = est.bootstrap(
         comps,
-        {**estimators, "logged": decision.logged_value},
+        {**estimators, "logged": choice.logged_value},
         n_boot=boot["n_boot"],
         seed=boot["seed"],
     )
     logged_reps = reps.pop("logged")
-    logged = decision.logged_value(comps, np.ones(comps.n_rows))
+    logged = choice.logged_value(comps, np.ones(comps.n_rows))
 
     clicks = truth.load_truth_clicks(campaign)
     true_value, true_reps = truth.on_policy_value(
@@ -102,7 +102,7 @@ def run_campaign(campaign: obd.Campaign) -> dict[str, Any]:
             "relative_error": points[name] / true_value - 1.0,
             "relative_error_ci": est.percentile_interval(rel, level),
             "abs_relative_error": abs(points[name] / true_value - 1.0),
-            "choice": decision.cost_of_choice(
+            "choice": choice.cost_of_choice(
                 points[name], reps[name], logged, logged_reps, true_value, true_reps, level
             ),
         }
@@ -153,7 +153,7 @@ def _paired(
                 "difference": point,
                 "ci": (low, high),
                 "distinguishable": not low <= 0.0 <= high,
-                "separating_rows": decision.separating_rows(point, diff, n_rows, level),
+                "separating_rows": choice.separating_rows(point, diff, n_rows, level),
             }
     return out
 

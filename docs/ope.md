@@ -87,7 +87,7 @@ seal's `rationale` field says why each value was chosen.
 ## What the estimates are for
 
 Two calculations are added on top of the sealed protocol. Neither has a setting of its own,
-so neither needs a new seal (`fairshare.ope.decision`).
+so neither needs a new seal (`fairshare.ope.choice`).
 
 **The cost of choice.** On OBD the only policies with an on-policy truth are the logging
 policy (uniform random) and the target (Bernoulli TS). Each estimator's choice is the target

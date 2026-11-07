@@ -6,7 +6,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from fairshare.ope import decision
+from fairshare.ope import choice
 from fairshare.ope import estimators as est_mod
 from fairshare.ope.synthetic import draw_log, make_problem
 
@@ -19,14 +19,14 @@ def _normal(mean: float, sd: float, n: int = 20_000, seed: int = 0) -> np.ndarra
 
 def test_separating_rows_is_the_plug_in_formula():
     reps = _normal(0.01, 0.01)
-    out = decision.separating_rows(0.01, reps, n_rows=1000)
+    out = choice.separating_rows(0.01, reps, n_rows=1000)
     assert out["rows"] == pytest.approx(1000 * 1.959964**2, rel=1e-5)
     assert out["multiple"] == pytest.approx(1.959964**2, rel=1e-5)
 
 
 def test_a_pair_already_apart_needs_fewer_rows_than_it_has():
     reps = _normal(0.05, 0.01)
-    out = decision.separating_rows(0.05, reps, n_rows=1000)
+    out = choice.separating_rows(0.05, reps, n_rows=1000)
     assert out["multiple"] < 1.0
     low, high = out["range"]
     assert low < out["rows"] < high < math.inf
@@ -34,11 +34,11 @@ def test_a_pair_already_apart_needs_fewer_rows_than_it_has():
 
 def test_a_pair_whose_interval_holds_zero_has_no_upper_bound():
     reps = _normal(0.001, 0.01)
-    out = decision.separating_rows(0.001, reps, n_rows=1000)
+    out = choice.separating_rows(0.001, reps, n_rows=1000)
     assert out["multiple"] > 100
     assert out["range"][1] == math.inf
     assert out["range"][0] >= 1000
-    assert decision.separating_rows(0.0, reps, n_rows=1000)["rows"] == math.inf
+    assert choice.separating_rows(0.0, reps, n_rows=1000)["rows"] == math.inf
 
 
 def test_the_bootstrap_spread_shrinks_as_one_over_root_n():
@@ -60,14 +60,14 @@ def test_logged_value_is_the_mean_reward_on_the_replicate_rows():
         dm=np.zeros(3),
         residual=np.zeros(3),
     )
-    assert decision.logged_value(c, np.ones(3)) == pytest.approx(1 / 3)
-    assert decision.logged_value(c, np.array([2.0, 1.0, 0.0])) == pytest.approx(2 / 3)
+    assert choice.logged_value(c, np.ones(3)) == pytest.approx(1 / 3)
+    assert choice.logged_value(c, np.array([2.0, 1.0, 0.0])) == pytest.approx(2 / 3)
 
 
 def _choice(estimate: float) -> dict[str, Any]:
     rng = np.random.default_rng(1)
     noise = rng.normal(0.0, 0.0001, size=(3, 1000))
-    return decision.cost_of_choice(
+    return choice.cost_of_choice(
         estimate=estimate,
         estimate_reps=estimate + noise[0],
         baseline=0.005,
@@ -100,6 +100,6 @@ def test_the_wrong_choice_gives_up_the_true_gap():
 def test_a_pair_not_yet_apart_never_needs_fewer_rows_than_it_has():
     # A wide interval that still holds zero: its far end alone would say "fewer rows".
     reps = _normal(0.004, 0.01)
-    out = decision.separating_rows(0.004, reps, n_rows=1000)
+    out = choice.separating_rows(0.004, reps, n_rows=1000)
     assert out["range"][0] == 1000
     assert out["rows"] >= 1000
