@@ -1,0 +1,15 @@
+{
+  "rows": 64000,
+  "rows_per_arm": {
+    "Mens E-Mail": 21307,
+    "No E-Mail": 21306,
+    "Womens E-Mail": 21387
+  },
+  "sha256": "0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece",
+  "source": "itx v0.1.0 registry: hillstrom",
+  "visit_rate_per_arm": {
+    "Mens E-Mail": 0.18275684047496127,
+    "No E-Mail": 0.10616727682343002,
+    "Womens E-Mail": 0.151400383410483
+  }
+}

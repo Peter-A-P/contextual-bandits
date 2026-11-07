@@ -147,6 +147,6 @@ Suburban as `Surburban`; the loader keeps the source spelling, as 01 does.
 | Check | Open Bandit Dataset | Hillstrom |
 |---|---|---|
 | SHA-256 of the downloaded file against the committed digest | Yes | Yes, 01's digest |
-| Row counts against the publisher's figures | Table 1, per campaign and policy; the All campaign's Thompson log against its own count, as above | 64,000 rows, and each arm within 1% of a third |
+| Row counts against the publisher's figures | Table 1, per campaign and policy; the All campaign's Thompson log against its own count, as above | 64,000 rows, and each arm within 1% of a third: measured 21,307 (Mens), 21,387 (Womens) and 21,306 (No E-Mail), visit rates 0.1828, 0.1514 and 0.1062, as 01's card records |
 | Propensities | Present on every row, in (0, 1] | One third, by design |
 | Manifest written to `manifests/` | Yes | Yes |
