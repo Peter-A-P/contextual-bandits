@@ -1,0 +1,59 @@
+# Private working notes, never committed
+CLAUDE.local.md
+
+# Secrets and tokens
+.env
+.env.*
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# Data (loaders fetch and verify; nothing raw is committed). Manifests, the OPE seal and the
+# shift schedule's hash are in manifests/, committed.
+/data/
+# Simulator and replay runs, sweep traces, decision logs: evidence for the tables, too large
+# to commit; the report command publishes the summaries.
+runs/
+data/runs*/
+data/bench/
+ray_results/
+.optuna/
+
+# Models and checkpoints
+checkpoints/
+*.pt
+*.vw
+*.model
+
+# Redis and container state
+dump.rdb
+redis-data/
+
+# Caches
+.cache/
+*.duckdb
+*.duckdb.wal
+*.sqlite
+*.sqlite3
+
+# The built site (fairshare site writes it; the workflow deploys it)
+site/out/
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Claude Code session state (worktrees, local settings)
+.claude/

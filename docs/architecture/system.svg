@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1236" height="908" viewBox="0 0 1236 908" role="img" aria-label="The Open Bandit Dataset and the Hillstrom email experiment are fetched with checksums and their licences quoted; the estimator settings are sealed before the on-policy truth is read; every policy sits behind one interface that records a propensity with each decision; the replay, the simulator and the off-policy estimators produce outcomes that one evaluator bootstraps; sweeps run on a rented Linux spot instance with a watchdog; the gate, the report and the static site follow." font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#14201E"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#0E6E60"/></marker><marker id="arrow-signal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#A64C1C"/></marker><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#5C6B67"/></marker></defs>
+<rect width="1236" height="908" fill="#FFFFFF"/>
+<text x="28" y="42" font-size="16" font-weight="700" fill="#14201E">The system: two public experiments in, one policy interface, sealed evaluation out</text>
+<path d="M 178.0 138.0 L 178.0 178.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 468.0 218.0 L 328.0 218.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 178.0 258.0 L 178.0 298.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 178.0 378.0 L 178.0 452.0 Q 178.0 458.0 184.0 458.0 L 468.0 458.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 618.0 378.0 L 618.0 418.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 768.0 338.0 L 908.0 338.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+<path d="M 618.0 498.0 L 618.0 538.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 618.0 618.0 L 618.0 666.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 468.0 698.0 L 328.0 698.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 768.0 698.0 L 908.0 698.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 618.0 730.0 L 618.0 778.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<rect x="28.0" y="58.0" width="300.0" height="80.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="178.0" y="79.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Public data, never committed</text>
+<text x="178.0" y="95.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Open Bandit Dataset (26 M logs);</text>
+<text x="178.0" y="111.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Hillstrom email experiment</text>
+<text x="178.0" y="128.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">docs/data.md</text>
+<rect x="28.0" y="178.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="178.0" y="199.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Fetch</text>
+<text x="178.0" y="215.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">checksums, counts checked,</text>
+<text x="178.0" y="231.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">licences quoted</text>
+<text x="178.0" y="248.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.data</text>
+<rect x="468.0" y="186.0" width="300.0" height="64.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="618.0" y="214.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Project 01, itx v0.1.0</text>
+<text x="618.0" y="230.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Hillstrom URL, checksum, schema</text>
+<rect x="28.0" y="298.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<rect x="28.0" y="298.0" width="5" height="80.0" rx="2" fill="#0E6E60"/>
+<text x="178.0" y="319.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The OPE seal</text>
+<text x="178.0" y="335.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">estimator settings hashed before</text>
+<text x="178.0" y="351.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">the truth column can be read</text>
+<text x="178.0" y="368.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.ope.seal</text>
+<rect x="468.0" y="298.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<rect x="468.0" y="298.0" width="5" height="80.0" rx="2" fill="#0E6E60"/>
+<text x="618.0" y="319.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">One policy interface</text>
+<text x="618.0" y="335.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">act gives action and propensity;</text>
+<text x="618.0" y="351.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">TS, LinUCB, neural, VW, capped</text>
+<text x="618.0" y="368.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.policies</text>
+<rect x="908.0" y="298.0" width="300.0" height="80.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="1058.0" y="319.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Rented Linux spot instance</text>
+<text x="1058.0" y="335.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Ray Tune, Optuna, 200 seeds;</text>
+<text x="1058.0" y="351.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">idle watchdog</text>
+<text x="1058.0" y="368.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.sweep</text>
+<rect x="468.0" y="418.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="618.0" y="439.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Three environments</text>
+<text x="618.0" y="455.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">OPE on OBD; replay on Hillstrom;</text>
+<text x="618.0" y="471.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">simulator fitted to Hillstrom</text>
+<text x="618.0" y="488.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.ope, fairshare.env</text>
+<rect x="468.0" y="538.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<rect x="468.0" y="538.0" width="5" height="80.0" rx="2" fill="#A64C1C"/>
+<text x="618.0" y="559.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">One evaluator</text>
+<text x="618.0" y="575.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">regret, burden by segment, lag,</text>
+<text x="618.0" y="591.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">crossover; bootstrap; paired deltas</text>
+<text x="618.0" y="608.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.eval</text>
+<path d="M 468.0 673.0 a 150.0 7 0 0 1 300.0 0 L 768.0 723.0 a 150.0 7 0 0 1 -300.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 468.0 673.0 a 150.0 7 0 0 0 300.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="618.0" y="698.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">runs/</text>
+<text x="618.0" y="714.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">outcomes per seed and per round</text>
+<rect x="28.0" y="658.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="178.0" y="679.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Online decision loop</text>
+<text x="178.0" y="695.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">FastAPI and Redis; propensity log;</text>
+<text x="178.0" y="711.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">reward join; latency</text>
+<text x="178.0" y="728.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.online</text>
+<rect x="908.0" y="666.0" width="300.0" height="64.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="1058.0" y="694.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The 03 gate</text>
+<text x="1058.0" y="710.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">paired comparisons, delta stated</text>
+<rect x="468.0" y="778.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="618.0" y="799.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Report and site</text>
+<text x="618.0" y="815.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">tables, figures;</text>
+<text x="618.0" y="831.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">bandits.peterparker.ca</text>
+<text x="618.0" y="848.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.report, fairshare.site</text>
+<rect x="146.7" y="148.0" width="62.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="178.0" y="160.0" font-size="12" text-anchor="middle" fill="#14201E">logs, CSV</text>
+<rect x="374.3" y="208.0" width="47.3" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="398.0" y="220.0" font-size="12" text-anchor="middle" fill="#14201E">imports</text>
+<rect x="142.3" y="268.0" width="71.3" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="178.0" y="280.0" font-size="12" text-anchor="middle" fill="#14201E">verified files</text>
+<rect x="281.0" y="448.0" width="84.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="323.0" y="460.0" font-size="12" text-anchor="middle" fill="#14201E">truth unlocked</text>
+<rect x="588.7" y="388.0" width="58.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="618.0" y="400.0" font-size="12" text-anchor="middle" fill="#14201E">decisions</text>
+<rect x="813.7" y="328.0" width="48.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="838.0" y="340.0" font-size="12" text-anchor="middle" fill="#14201E">sweeps</text>
+<rect x="592.7" y="508.0" width="50.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="618.0" y="520.0" font-size="12" text-anchor="middle" fill="#14201E">rewards</text>
+<rect x="587.7" y="632.0" width="60.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="618.0" y="644.0" font-size="12" text-anchor="middle" fill="#14201E">outcomes</text>
+<rect x="357.0" y="688.0" width="82.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="398.0" y="700.0" font-size="12" text-anchor="middle" fill="#14201E">chosen policy</text>
+<rect x="789.3" y="688.0" width="97.4" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="838.0" y="700.0" font-size="12" text-anchor="middle" fill="#14201E">paired outcomes</text>
+<rect x="598.0" y="744.0" width="40.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="618.0" y="756.0" font-size="12" text-anchor="middle" fill="#14201E">tables</text>
+<rect x="28" y="872" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<text x="62" y="884" font-size="11" fill="#5C6B67">built here</text>
+<rect x="141.9" y="872" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<text x="175.9" y="884" font-size="11" fill="#5C6B67">the measurement</text>
+<rect x="282.75" y="872" width="26" height="16" rx="3" fill="#F2F4F3" stroke="#5C6B67" stroke-dasharray="4 3"/>
+<text x="316.75" y="884" font-size="11" fill="#5C6B67">data, hardware or reused</text>
+<path d="M 472.1 879.0 a 13.0 7 0 0 1 26.0 0 L 498.1 881.0 a 13.0 7 0 0 1 -26.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 472.1 879.0 a 13.0 7 0 0 0 26.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="506.11" y="884" font-size="11" fill="#5C6B67">data at rest</text>
+</svg>
