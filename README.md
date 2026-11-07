@@ -68,6 +68,24 @@ Women's and four on Men's. That outcome was accepted in advance (PLAN.md section
 sample size at which they would separate is the next number to compute. DM's narrow interval
 is not precision: the bootstrap holds the reward model fixed (docs/ope.md).
 
+**Would the estimate have deployed the better policy?** On OBD the two policies with an
+on-policy truth are uniform random and Thompson sampling. Each estimator deploys Thompson
+sampling when its estimate beats the uniform log's own click rate; a wrong choice gives up
+the true gap between the two (docs/ope.md).
+
+![Each estimator's estimated lift of Thompson sampling over uniform random, with its 95% interval, against the true lift (solid line, with its interval shaded) and zero (dashed), per campaign](docs/figures/cost-of-choice.svg)
+
+<!-- choice-table:start -->
+<!-- choice-table:end -->
+
+**How much data would tell the estimators apart?** The uniform-random rows at which a pair's
+paired interval of absolute error would exclude zero, from the observed spread (docs/ope.md).
+The range puts each end of the difference's interval in place of the difference; it is a
+plug-in range, not a coverage-guaranteed interval. All 21 pairs are in `results/`.
+
+<!-- separation-table:start -->
+<!-- separation-table:end -->
+
 **Does learning while sending beat a fixed split?** Hillstrom semi-synthetic simulator, 200
 seeds, under two outcome models; replay on Hillstrom's real randomised arms beside it.
 
