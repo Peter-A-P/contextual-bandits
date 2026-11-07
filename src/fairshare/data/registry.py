@@ -105,12 +105,32 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[3]
 
 
-def data_dir() -> Path:
-    """Where raw files are cached: ``$FAIRSHARE_DATA``, else ``data/raw`` in the repository."""
+def cache_root() -> Path:
+    """The cache outside the repository: ``$FAIRSHARE_DATA``, else the user's cache folder.
+
+    Not ``data/`` in the working tree. The Open Bandit Dataset unpacks to about 11.7 GB, and
+    a working tree under a synced folder (OneDrive here) would upload all of it, which is
+    redistribution in all but name. ``%LOCALAPPDATA%`` on Windows and ``$XDG_CACHE_HOME``
+    (default ``~/.cache``) elsewhere are never synced.
+    """
     override = os.environ.get("FAIRSHARE_DATA")
     if override:
         return Path(override)
-    return repo_root() / "data" / "raw"
+    local = os.environ.get("LOCALAPPDATA")
+    if local:
+        return Path(local) / "fairshare"
+    xdg = os.environ.get("XDG_CACHE_HOME")
+    return (Path(xdg) if xdg else Path.home() / ".cache") / "fairshare"
+
+
+def data_dir() -> Path:
+    """Where raw downloads are cached, exactly as published."""
+    return cache_root() / "raw"
+
+
+def derived_dir() -> Path:
+    """Where columnar copies made from the raw files are cached; never committed either."""
+    return cache_root() / "derived"
 
 
 def checksum_file() -> Path:

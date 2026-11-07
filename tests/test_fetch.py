@@ -36,7 +36,7 @@ def sandbox(tmp_path, monkeypatch):
         return out
 
     fake_checksums.cache_clear = lambda: None  # type: ignore[attr-defined]
-    monkeypatch.setenv("FAIRSHARE_DATA", str(data))
+    monkeypatch.setenv("FAIRSHARE_DATA", str(tmp_path))
     monkeypatch.setattr(fetch_mod, "_download", fake_download)
     monkeypatch.setattr(registry, "checksums", fake_checksums)
     monkeypatch.setattr(fetch_mod, "checksums", fake_checksums)

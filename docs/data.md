@@ -1,7 +1,9 @@
 # Data
 
 Two public datasets. Neither is committed or redistributed: loaders fetch each file from its
-publisher, check a committed SHA-256, check the row counts against the publisher's own
+publisher into a cache outside the working tree (`%LOCALAPPDATA%\fairshare` on Windows,
+`~/.cache/fairshare` elsewhere, or `$FAIRSHARE_DATA`), which a synced folder never uploads;
+check a committed SHA-256, check the row counts against the publisher's own
 figures, and write a manifest to `manifests/`. This page quotes each licence as published,
 and was written before the first fetch (PLAN.md section 3). Quotes were read on 2026-11-07.
 
@@ -68,7 +70,9 @@ Columns of each `{policy}/{campaign}/{campaign}.csv` in the sample (an unnamed p
 then): `timestamp`, `item_id`, `position`, `click`, `propensity_score`, `user_feature_0` to
 `user_feature_3`, and `user-item_affinity_0` up to one less than the campaign's item count.
 User and item features are hashed and carry no meaning, so there is no segment analysis on
-this dataset (PLAN.md section 2.1). `item_context.csv` has no header row.
+this dataset (PLAN.md section 2.1). `item_context.csv` has a header: an unnamed index, `item_id`, `item_feature_0` (numeric) and
+`item_feature_1` to `item_feature_3` (hashed categories). The zip unpacks to about 11.7 GB,
+6.3 GB of it the All campaign's Thompson log.
 
 ### The propensities
 
