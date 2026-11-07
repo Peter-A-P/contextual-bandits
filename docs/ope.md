@@ -60,3 +60,26 @@ in. The Thompson sampling logs' Monte Carlo propensities are never used for an e
 Every interval is a percentile bootstrap over rows, 95%. All seven estimators are computed
 on the same resampled rows in each replicate, so their differences are paired, which is what
 deciding whether two estimators can be told apart needs.
+
+## On the Open Bandit Dataset
+
+`fairshare.ope.obd_run` runs the dataset authors' protocol per campaign, reading every
+setting from the verified seal:
+
+1. The target is ZOZOTOWN's production Bernoulli Thompson sampling, replicated as obp does:
+   one Beta draw per item from the production priors, the three largest shown in order. Its
+   distribution over items at each slot comes from a sealed Monte Carlo draw of a million
+   impressions, and the prior file's digest is in the seal.
+2. The log is the campaign's uniform-random log, whose propensities are exactly one over
+   the number of items at every slot, so no weight exceeds that number (19.6 at most on All).
+3. The reward model is fitted once, cross-fitted over three folds. The bootstrap resamples
+   rows with its predictions fixed, so the intervals leave out the model's refitting variance.
+4. The truth is the campaign's Bernoulli TS log's click rate, read only through the seal.
+5. Relative error is `estimate / truth - 1` per bootstrap pair. The paired comparison of any
+   two estimators is the interval of the difference in their absolute relative errors on
+   the same rows and the same truth replicate. An interval that contains zero means the two
+   cannot be told apart at this sample size.
+
+The switch threshold (10) and the shrinkage parameter (100) were chosen from the weights,
+which need no click, and the reward model was tried once on the Men's uniform log. The
+seal's `rationale` field says why each value was chosen.
