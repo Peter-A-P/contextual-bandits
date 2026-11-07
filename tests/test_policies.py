@@ -1,0 +1,103 @@
+"""Every policy: propensities that are true probabilities, determinism by seed, and learning."""
+
+from collections.abc import Callable
+
+import numpy as np
+import pytest
+
+from fairshare.policies.base import Decision, Policy, draw
+from fairshare.policies.egreedy import EpsilonGreedy
+from fairshare.policies.linear import RidgeArms
+from fairshare.policies.linucb import LinUCB
+from fairshare.policies.thompson import BernoulliThompson, LinearThompson
+from fairshare.policies.uniform import Uniform
+
+K, D = 3, 4
+
+FACTORIES: dict[str, Callable[[int], Policy]] = {
+    "uniform": lambda s: Uniform(K, seed=s),
+    "egreedy": lambda s: EpsilonGreedy(K, D, epsilon=0.1, seed=s),
+    "linucb": lambda s: LinUCB(K, D, alpha=1.0, seed=s),
+    "bernoulli-ts": lambda s: BernoulliThompson(K, seed=s),
+    "linear-ts": lambda s: LinearThompson(K, D, v=0.5, seed=s),
+}
+LEARNERS = [name for name in FACTORIES if name != "uniform"]
+
+
+def _world(seed: int) -> tuple[np.ndarray, np.random.Generator]:
+    rng = np.random.default_rng(seed)
+    # Action 2 is best for every context; action 0 worst.
+    return np.array([0.2, 0.4, 0.7]), rng
+
+
+def _run(policy: Policy, rounds: int, seed: int) -> list[Decision]:
+    means, rng = _world(seed)
+    out = []
+    for _ in range(rounds):
+        x = rng.normal(size=D)
+        d = policy.act(x)
+        out.append(d)
+        policy.update(x, d.action, float(rng.random() < means[d.action]))
+    return out
+
+
+@pytest.mark.parametrize("name", list(FACTORIES))
+def test_every_decision_carries_the_probability_of_its_choice(name: str):
+    for d in _run(FACTORIES[name](1), rounds=300, seed=2):
+        assert d.probabilities.shape == (K,)
+        assert d.probabilities.sum() == pytest.approx(1.0, abs=1e-12)
+        assert (d.probabilities >= 0).all()
+        assert 0.0 < d.propensity <= 1.0
+        assert d.propensity == d.probabilities[d.action]
+
+
+@pytest.mark.parametrize("name", list(FACTORIES))
+def test_the_same_seed_gives_the_same_decisions(name: str):
+    first = [d.action for d in _run(FACTORIES[name](7), rounds=200, seed=3)]
+    second = [d.action for d in _run(FACTORIES[name](7), rounds=200, seed=3)]
+    assert first == second
+
+
+@pytest.mark.parametrize("name", LEARNERS)
+def test_a_learning_policy_finds_the_best_action(name: str):
+    decisions = _run(FACTORIES[name](11), rounds=1500, seed=4)
+    late = [d.action for d in decisions[-500:]]
+    assert np.mean(np.array(late) == 2) > 0.7
+
+
+def test_the_stated_distribution_is_the_one_drawn_from():
+    # The propensity is exact only if actions really come from the stated distribution.
+    rng = np.random.default_rng(0)
+    p = np.array([0.1, 0.6, 0.3])
+    actions = np.array([draw(p, rng).action for _ in range(20_000)])
+    freq = np.bincount(actions, minlength=3) / actions.size
+    assert freq == pytest.approx(p, abs=0.012)
+
+
+def test_a_distribution_that_does_not_sum_to_one_is_refused():
+    with pytest.raises(ValueError, match="distribution"):
+        draw(np.array([0.5, 0.4]), np.random.default_rng(0))
+
+
+def test_epsilon_greedy_keeps_every_action_at_least_epsilon_over_k():
+    policy = EpsilonGreedy(K, D, epsilon=0.3, seed=0)
+    for d in _run(policy, rounds=200, seed=5):
+        assert d.probabilities.min() >= 0.3 / K - 1e-12
+
+
+def test_the_ridge_update_matches_a_direct_solve():
+    rng = np.random.default_rng(9)
+    model = RidgeArms(n_actions=1, n_features=D, ridge=2.0)
+    xs = rng.normal(size=(50, D))
+    ys = rng.normal(size=50)
+    for x, y in zip(xs, ys, strict=True):
+        model.update(model.features(x), 0, float(y))
+    design = np.column_stack([xs, np.ones(50)])
+    theta = np.linalg.solve(design.T @ design + 2.0 * np.eye(D + 1), design.T @ ys)
+    probe = model.features(rng.normal(size=D))
+    assert model.mean(probe)[0] == pytest.approx(probe @ theta, rel=1e-9)
+
+
+def test_thompson_refuses_too_few_draws_to_state_a_propensity():
+    with pytest.raises(ValueError, match="n_draws"):
+        BernoulliThompson(K, seed=0, n_draws=1)
