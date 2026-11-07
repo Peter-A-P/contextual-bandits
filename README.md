@@ -16,20 +16,57 @@ learner keeps sending the wrong message after the world changes.
 
 ## Result
 
-Nothing is measured yet. The plan was written before the first line of code
-([PLAN.md](PLAN.md)); these are the tables the build fills, by `fairshare report`.
+The first table is measured; the others are the tables the rest of the build fills. The plan
+was written before the first line of code ([PLAN.md](PLAN.md)), and every table is written by
+`fairshare report` from `results/`, never by hand.
 
 **How wrong is the offline estimate?** Open Bandit Dataset: the Thompson sampling policy's
 value estimated from the uniform-random logs, against the click rate it earned on its own logs.
 Estimator settings sealed before the truth was read; the seal's hash is printed here.
 
 <!-- ope-table:start -->
-| Campaign | Estimator | Estimated click rate | On-policy click rate | Relative error (95% CI) |
+OPE seal `8b97312329783147dd741fcf2cfd91766bf3ee8488fd3aa9ae9671611bf52ee7` ([manifests/ope-seal.json](manifests/ope-seal.json)), committed before any Thompson sampling click was read.
+
+| Campaign | Estimator | Estimated click rate (95% CI) | On-policy click rate (95% CI) | Relative error (95% CI) |
 |---|---|---|---|---|
-| All | IPS, SNIPS, DM, DR, SNDR, switch-DR, DR-OS | | | |
-| Men's | IPS, SNIPS, DM, DR, SNDR, switch-DR, DR-OS | | | |
-| Women's | IPS, SNIPS, DM, DR, SNDR, switch-DR, DR-OS | | | |
+| All | IPS | 0.469% (0.440% to 0.501%) | 0.495% (0.491% to 0.499%) | -5.2% (-11.4% to +1.2%) |
+| All | SNIPS | 0.469% (0.440% to 0.501%) | 0.495% (0.491% to 0.499%) | -5.3% (-11.4% to +1.1%) |
+| All | DM | 0.468% (0.468% to 0.468%) | 0.495% (0.491% to 0.499%) | -5.5% (-6.2% to -4.8%) |
+| All | DR | 0.468% (0.438% to 0.499%) | 0.495% (0.491% to 0.499%) | -5.6% (-11.7% to +0.8%) |
+| All | SNDR | 0.468% (0.438% to 0.499%) | 0.495% (0.491% to 0.499%) | -5.6% (-11.7% to +0.8%) |
+| All | Switch-DR | 0.466% (0.449% to 0.485%) | 0.495% (0.491% to 0.499%) | -5.9% (-9.4% to -2.1%) |
+| All | DR-OS | 0.466% (0.451% to 0.482%) | 0.495% (0.491% to 0.499%) | -5.9% (-9.0% to -2.6%) |
+| Men's | IPS | 0.601% (0.556% to 0.647%) | 0.674% (0.666% to 0.682%) | -10.9% (-17.6% to -4.1%) |
+| Men's | SNIPS | 0.612% (0.567% to 0.659%) | 0.674% (0.666% to 0.682%) | -9.2% (-16.1% to -2.4%) |
+| Men's | DM | 0.615% (0.615% to 0.616%) | 0.674% (0.666% to 0.682%) | -8.8% (-9.8% to -7.7%) |
+| Men's | DR | 0.613% (0.568% to 0.658%) | 0.674% (0.666% to 0.682%) | -9.1% (-16.0% to -2.4%) |
+| Men's | SNDR | 0.613% (0.567% to 0.659%) | 0.674% (0.666% to 0.682%) | -9.1% (-16.1% to -2.3%) |
+| Men's | Switch-DR | 0.593% (0.556% to 0.630%) | 0.674% (0.666% to 0.682%) | -12.1% (-17.7% to -6.6%) |
+| Men's | DR-OS | 0.611% (0.580% to 0.642%) | 0.674% (0.666% to 0.682%) | -9.4% (-13.9% to -4.8%) |
+| Women's | IPS | 0.641% (0.603% to 0.682%) | 0.638% (0.632% to 0.643%) | +0.5% (-5.2% to +7.2%) |
+| Women's | SNIPS | 0.641% (0.603% to 0.682%) | 0.638% (0.632% to 0.643%) | +0.4% (-5.3% to +7.0%) |
+| Women's | DM | 0.637% (0.636% to 0.637%) | 0.638% (0.632% to 0.643%) | -0.2% (-1.0% to +0.7%) |
+| Women's | DR | 0.635% (0.598% to 0.676%) | 0.638% (0.632% to 0.643%) | -0.4% (-6.1% to +6.1%) |
+| Women's | SNDR | 0.635% (0.598% to 0.676%) | 0.638% (0.632% to 0.643%) | -0.4% (-6.1% to +6.1%) |
+| Women's | Switch-DR | 0.645% (0.610% to 0.678%) | 0.638% (0.632% to 0.643%) | +1.0% (-4.5% to +6.5%) |
+| Women's | DR-OS | 0.636% (0.611% to 0.660%) | 0.638% (0.632% to 0.643%) | -0.4% (-4.2% to +3.7%) |
+
+- All: 1,374,327 uniform-random rows (4,768 clicks) against 12,357,200 Thompson sampling rows; largest weight 19.6, effective sample 16% of rows; reward model held-out AUC 0.683. Of the 21 pairs of estimators, 0 can be told apart by the paired interval of their absolute errors.
+- Men's: 452,949 uniform-random rows (2,321 clicks) against 4,077,727 Thompson sampling rows; largest weight 10.7, effective sample 25% of rows; reward model held-out AUC 0.652. Of the 21 pairs of estimators, 4 can be told apart by the paired interval of their absolute errors.
+- Women's: 864,585 uniform-random rows (4,163 clicks) against 7,765,497 Thompson sampling rows; largest weight 12.6, effective sample 20% of rows; reward model held-out AUC 0.659. Of the 21 pairs of estimators, 0 can be told apart by the paired interval of their absolute errors.
+- The All campaign's Thompson sampling log has 12,357,200 rows where the paper's Table 1 says 12,168,084; the paper's own click rate for it is 0.50% (0.496% to 0.504%). See docs/data.md.
 <!-- ope-table:end -->
+
+What it says, read on 2026-11-07. On the Women's campaign every estimator lands within about
+1% of the truth. On All they sit about 5% low, and on Men's about 9 to 12% low with every
+interval excluding zero, IPS included, which is unbiased if its inputs are right. When the
+estimators err together like that, the error is coming from what they share rather than from
+the choice between them: the target is the production policy *replicated* from its starting
+priors, and the policy that wrote the Thompson logs updated as the week went on. The choice of
+estimator barely matters at this sample size. Of 21 pairs, none can be told apart on All or
+Women's and four on Men's. That outcome was accepted in advance (PLAN.md section 2.4); the
+sample size at which they would separate is the next number to compute. DM's narrow interval
+is not precision: the bootstrap holds the reward model fixed (docs/ope.md).
 
 **Does learning while sending beat a fixed split?** Hillstrom semi-synthetic simulator, 200
 seeds, under two outcome models; replay on Hillstrom's real randomised arms beside it.

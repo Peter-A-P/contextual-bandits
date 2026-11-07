@@ -1,0 +1,268 @@
+{
+  "campaign": "men",
+  "seal_sha256": "8b97312329783147dd741fcf2cfd91766bf3ee8488fd3aa9ae9671611bf52ee7",
+  "uniform_rows": 452949,
+  "uniform_clicks": 2321,
+  "truth_rows": 4077727,
+  "truth": {
+    "click_rate": 0.006742727014339116,
+    "ci": [
+      0.006663982164573548,
+      0.006818755890230023
+    ]
+  },
+  "weights": {
+    "max": 10.68773,
+    "p99": 9.728046,
+    "effective_sample_share": 0.24775605757399569
+  },
+  "reward_model": {
+    "held_out_log_loss": 0.031145843948003994,
+    "base_rate_log_loss": 0.03213494198299853,
+    "held_out_auc": 0.6520509501265804,
+    "mean_prediction": 0.0051400665588374715,
+    "click_rate": 0.005124197205424894
+  },
+  "estimators": {
+    "ips": {
+      "estimate": 0.006007688057595889,
+      "estimate_ci": [
+        0.005563293915981711,
+        0.0064720708804964795
+      ],
+      "relative_error": -0.1090121185656916,
+      "relative_error_ci": [
+        -0.17608108990174004,
+        -0.04063198936836477
+      ],
+      "abs_relative_error": 0.1090121185656916
+    },
+    "snips": {
+      "estimate": 0.006123574730145005,
+      "estimate_ci": [
+        0.005665114092263899,
+        0.006592992952626497
+      ],
+      "relative_error": -0.09182520408692496,
+      "relative_error_ci": [
+        -0.16077711678816722,
+        -0.023515851683967696
+      ],
+      "abs_relative_error": 0.09182520408692496
+    },
+    "dm": {
+      "estimate": 0.006152611580760556,
+      "estimate_ci": [
+        0.006145841576865383,
+        0.006160550063461565
+      ],
+      "relative_error": -0.08751880838770698,
+      "relative_error_ci": [
+        -0.09793866649959106,
+        -0.076739884356612
+      ],
+      "abs_relative_error": 0.08751880838770698
+    },
+    "dr": {
+      "estimate": 0.006127224979954389,
+      "estimate_ci": [
+        0.005678531097205214,
+        0.006578259604360525
+      ],
+      "relative_error": -0.09128384303202508,
+      "relative_error_ci": [
+        -0.15992104973570978,
+        -0.02427883369594898
+      ],
+      "abs_relative_error": 0.09128384303202508
+    },
+    "sndr": {
+      "estimate": 0.006126735279313087,
+      "estimate_ci": [
+        0.005670193432843879,
+        0.006585419664660045
+      ],
+      "relative_error": -0.091356469528732,
+      "relative_error_ci": [
+        -0.1612366835681856,
+        -0.02285285414379137
+      ],
+      "abs_relative_error": 0.091356469528732
+    },
+    "switch-dr": {
+      "estimate": 0.005928685725239923,
+      "estimate_ci": [
+        0.0055604020465872565,
+        0.00630342120347689
+      ],
+      "relative_error": -0.12072879227767175,
+      "relative_error_ci": [
+        -0.1772305720247641,
+        -0.06550351195502221
+      ],
+      "abs_relative_error": 0.12072879227767175
+    },
+    "dr-os": {
+      "estimate": 0.0061116192801513635,
+      "estimate_ci": [
+        0.005803663219632243,
+        0.006418372007905601
+      ],
+      "relative_error": -0.09359829232974082,
+      "relative_error_ci": [
+        -0.13920816289660828,
+        -0.047516209018548236
+      ],
+      "abs_relative_error": 0.09359829232974082
+    }
+  },
+  "paired": {
+    "ips vs snips": {
+      "ci": [
+        0.012288686411591107,
+        0.02190413492095149
+      ],
+      "distinguishable": true
+    },
+    "ips vs dm": {
+      "ci": [
+        -0.04780127647039883,
+        0.08677739913254219
+      ],
+      "distinguishable": false
+    },
+    "ips vs dr": {
+      "ci": [
+        0.009815889757995489,
+        0.02511784605358115
+      ],
+      "distinguishable": true
+    },
+    "ips vs sndr": {
+      "ci": [
+        0.009497753321023695,
+        0.025119723112211344
+      ],
+      "distinguishable": true
+    },
+    "ips vs switch-dr": {
+      "ci": [
+        -0.05517417832983713,
+        0.03349025825891053
+      ],
+      "distinguishable": false
+    },
+    "ips vs dr-os": {
+      "ci": [
+        -0.01410585703684745,
+        0.044098728476927425
+      ],
+      "distinguishable": false
+    },
+    "snips vs dm": {
+      "ci": [
+        -0.06443840298328017,
+        0.07139420264533776
+      ],
+      "distinguishable": false
+    },
+    "snips vs dr": {
+      "ci": [
+        -0.005044044085362377,
+        0.005986963127752142
+      ],
+      "distinguishable": false
+    },
+    "snips vs sndr": {
+      "ci": [
+        -0.0047933907054117705,
+        0.005541371154865828
+      ],
+      "distinguishable": false
+    },
+    "snips vs switch-dr": {
+      "ci": [
+        -0.07263771421895958,
+        0.014595776970726743
+      ],
+      "distinguishable": false
+    },
+    "snips vs dr-os": {
+      "ci": [
+        -0.030124337614564196,
+        0.02728014846828805
+      ],
+      "distinguishable": false
+    },
+    "dm vs dr": {
+      "ci": [
+        -0.06949492807084544,
+        0.062128687120194294
+      ],
+      "distinguishable": false
+    },
+    "dm vs sndr": {
+      "ci": [
+        -0.0710841782219825,
+        0.06321323037763896
+      ],
+      "distinguishable": false
+    },
+    "dm vs switch-dr": {
+      "ci": [
+        -0.08736459173793058,
+        0.022185434624225082
+      ],
+      "distinguishable": false
+    },
+    "dm vs dr-os": {
+      "ci": [
+        -0.051304135669970746,
+        0.039759035672243974
+      ],
+      "distinguishable": false
+    },
+    "dr vs sndr": {
+      "ci": [
+        -0.0014690382664910811,
+        0.0010913743449365687
+      ],
+      "distinguishable": false
+    },
+    "dr vs switch-dr": {
+      "ci": [
+        -0.0716297704904995,
+        0.012885830635399465
+      ],
+      "distinguishable": false
+    },
+    "dr vs dr-os": {
+      "ci": [
+        -0.029817910828794238,
+        0.024022588053221997
+      ],
+      "distinguishable": false
+    },
+    "sndr vs switch-dr": {
+      "ci": [
+        -0.07214697892331867,
+        0.013837932936880182
+      ],
+      "distinguishable": false
+    },
+    "sndr vs dr-os": {
+      "ci": [
+        -0.030927071333393643,
+        0.025330051130816968
+      ],
+      "distinguishable": false
+    },
+    "switch-dr vs dr-os": {
+      "ci": [
+        0.0008838791801881972,
+        0.05480989277980695
+      ],
+      "distinguishable": true
+    }
+  }
+}
