@@ -72,6 +72,22 @@ def simulate_calibrate() -> None:
     typer.echo(f"wrote {path}")
 
 
+@app.command("watchdog")
+def watchdog(
+    idle_minutes: float = 30.0,
+    max_hours: float = 12.0,
+    busy_pct: float | None = typer.Option(
+        None, help="Idle at or under this whole-machine CPU percentage; default half a core."
+    ),
+) -> None:
+    """Power this machine off when idle or past its lifetime. Runs on the rented machine."""
+    from fairshare.sweep.watchdog import WatchdogPolicy, half_a_core_pct, watch
+
+    threshold = busy_pct if busy_pct is not None else half_a_core_pct()
+    typer.echo(f"watchdog: {idle_minutes} min under {threshold:.2f}% CPU, {max_hours} h cap")
+    watch(WatchdogPolicy(idle_minutes, threshold, max_hours))
+
+
 @app.command("report")
 def report() -> None:
     """Fill the README's tables from results/."""
