@@ -21,9 +21,11 @@ build/
 # Data (loaders fetch and verify; nothing raw is committed). Manifests, the OPE seal and the
 # shift schedule's hash are in manifests/, committed.
 /data/
-# Simulator and replay runs, sweep traces, decision logs: evidence for the tables, too large
-# to commit; the report command publishes the summaries.
+# Staged jobs, sweep traces, decision logs: too large to commit. The collected per-seed
+# summaries in results/runs (about 19 MB) are committed, so the report reruns from the
+# repository without the rented machine.
 runs/
+!/results/runs/
 data/runs*/
 data/bench/
 ray_results/

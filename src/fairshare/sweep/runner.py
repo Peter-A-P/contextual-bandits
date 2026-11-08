@@ -274,7 +274,9 @@ def run_ray(
     if not todo:
         return 0
     # Fit each outcome model once here, so the workers read it from the cache.
-    for family in sorted({j[2] for j in todo if j[0] == "simulate"}):
+    for family in sorted(
+        {j[2] for j in todo if j[0] == "simulate" or j[0].startswith("capped-")}
+    ):
         _world(family)
     ray.init(ignore_reinit_error=True, include_dashboard=False)
     remote = ray.remote(num_cpus=1)(_run_job)
@@ -302,7 +304,8 @@ def collect(staging: Path, out: Path) -> list[Path]:
                 path = out / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 text = json.dumps(
-                    {"commit": _commit(), "config": load_config(), "runs": runs}, indent=1
+                    {"commit": _commit(), "config": load_config(), "runs": runs},
+                    separators=(",", ":"),
                 )
                 path.write_text(text + "\n", encoding="utf-8", newline="\n")
                 written.append(path)
