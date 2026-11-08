@@ -62,3 +62,25 @@ policy would have met, and about one row in K is kept (a third on Hillstrom). A 
 propensities are not all `1 / K` is refused. The toy test replays a fixed policy with a
 known value of 0.55 on 60,000 rows and checks the value within three standard errors and
 the kept share within a percentage point of a third.
+
+## Tuning: the sweep
+
+`fairshare sweep tune` (`fairshare.sweep.tune`) chooses each policy's exploration parameter
+on the rented machine with Ray Tune, Optuna's TPE sampler choosing the trials (seeded,
+20261113 plus the policy's position). A trial's score is the policy's mean cumulative regret
+at 50,000 rounds over five tuning seeds under **both** outcome models, so one parameter
+serves both and neither model picks it alone. Every seed passes `check_tuning`, so no
+reporting seed can reach a sweep.
+
+| Policy | Parameter | Range searched (log scale) | Trials |
+|---|---|---|---|
+| Epsilon-greedy | `epsilon` | 0.002 to 0.3 | 30 |
+| Linear Thompson sampling | `v` | 0.005 to 1 | 30 |
+| LinUCB | `alpha` | 0.005 to 2 | 30 |
+| Neural-linear Thompson | `v` | 0.005 to 1 | 16 |
+| Vowpal Wabbit | `--epsilon` | 0.002 to 0.3 | 30 |
+
+Uniform random has no parameter, the fixed test is sized by formula, and Bernoulli Thompson
+sampling has a fixed Beta(1, 1) prior, so none of the three is swept. The best values go into
+`configs/policies.yaml` with `tuned: true` and the sweep's name, and every trial into
+`results/sweep.json`. The runner refuses reporting seeds until the file says `tuned: true`.
