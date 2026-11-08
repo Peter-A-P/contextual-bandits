@@ -139,12 +139,14 @@ def write_readme(root: Path | None = None) -> list[str]:
             chart.write_text(lift_chart(results), encoding="utf-8", newline="\n")
             written += ["choice-table", "separation-table", CHART_PATH]
     from fairshare.report.sim_tables import (
+        REMEDY_LABEL,
         burden_table,
         cap_table,
         crossover_table,
         load_runs,
         obd_replay_table,
         regret_table,
+        remedy_table,
         replay_table,
         shift_table,
     )
@@ -155,6 +157,9 @@ def write_readme(root: Path | None = None) -> list[str]:
         written.append("regret-table")
         text = replace_between(text, "burden-table", burden_table(runs))
         written.append("burden-table")
+        if any(k[0] in REMEDY_LABEL for k in runs):
+            text = replace_between(text, "remedy-table", remedy_table(runs))
+            written.append("remedy-table")
         if any(k[0].startswith("capped-") for k in runs):
             text = replace_between(text, "cap-table", cap_table(runs))
             written.append("cap-table")

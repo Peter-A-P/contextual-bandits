@@ -285,7 +285,7 @@ linear Thompson sampling and LinUCB at caps of 1.5, 1.25 and 1.0 times the fair 
 | LinUCB | logistic | 1.25 | 925 (811 to 1,045) | 0 (0 to 0) | 1.38 (1.21 to 1.57) | 7.9 (6.1 to 9.8) | 3.4 (3.0 to 3.8) | 3.3 (2.8 to 3.9) |
 | LinUCB | logistic | 1 | 925 (811 to 1,045) | 0 (0 to 0) | 1.38 (1.21 to 1.57) | 7.9 (6.1 to 9.8) | 3.4 (3.0 to 3.8) | 3.3 (2.8 to 3.9) |
 
-Final regret is per customer over the last tenth of the 200k rounds, in expected visits per 1,000; the cost is the capped run's regret minus the uncapped run's on the same seed.
+Final regret is per customer over the last tenth of the 200k rounds, in expected visits per 1,000; the change is the run's regret minus the plain policy's on the same seed.
 <!-- cap-table:end -->
 
 The cap does not do its job here. Under linear Thompson sampling it costs 41 to 118 visits
@@ -298,6 +298,13 @@ little, so withholding exploration from it makes the burden worse. Under LinUCB 
 changes nothing at all: LinUCB already sends its single best guess every time, with the
 exploration built into the guess, so there is no random exploration to hold back. This is the
 approach tried and rejected for the burden; the evidence is in [docs/policies.md](docs/policies.md).
+
+**What helps instead?** Two remedies that give the smallest segment more information, run for
+linear Thompson sampling: one model per zip code type, and a uniform floor that makes the
+learner explore a segment more while it carries more than its share.
+
+<!-- remedy-table:start -->
+<!-- remedy-table:end -->
 
 **How long until it notices?** Rounds from a sealed, unannounced shift until most of the
 affected segment gets the new best message.

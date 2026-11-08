@@ -249,28 +249,34 @@ def burden_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
 ZIP_SEGMENTS = ("Rural", "Suburban", "Urban")
 
 
-def cap_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
-    """Each capped policy at each cap: its regret, the cap's cost, and who it protects."""
+def _variant_table(
+    runs: dict[tuple[str, str, str], dict[str, Any]],
+    variants: list[tuple[str, str]],
+    *,
+    column: str,
+    cost: str,
+) -> str:
+    """Each policy that ran in any of ``variants`` (label, kind), beside its uncapped run."""
     from fairshare.eval.burden import burden_over_seeds
     from fairshare.eval.regret import paired_difference
-    from fairshare.sweep.runner import CAPS
 
     horizon = max(HORIZONS)
     key = str(horizon)
-    capped = sorted({k[1] for k in runs if k[0].startswith("capped-")})
+    kinds = {kind for _, kind in variants}
+    present = {k[1] for k in runs if k[0] in kinds}
     rows = []
-    for policy in (p for p in POLICY_LABEL if p in capped):
+    for policy in (p for p in POLICY_LABEL if p in present):
         for family in FAMILIES:
             base = runs.get(("simulate", policy, family))
             if base is None:
                 continue
             free = _per_seed(base["runs"], "regret", key)
-            for cap in (None, *CAPS):
-                data = base if cap is None else runs.get((f"capped-{cap}", policy, family))
+            for label, kind in [("none", "simulate"), *variants]:
+                data = runs.get((kind, policy, family))
                 if data is None:
                     continue
                 per = _per_seed(data["runs"], "regret", key)
-                cost = "" if cap is None else _fmt(paired_difference(per, free))
+                change = "" if kind == "simulate" else _fmt(paired_difference(per, free))
                 rural = burden_over_seeds(data["runs"], "Rural", horizon)
                 low, high = rural["ci"]
                 final = []
@@ -283,9 +289,9 @@ def cap_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
                     }
                     final.append(_fmt(over_seeds(rate), 1))
                 rows.append(
-                    f"| {POLICY_LABEL[policy]} | {FAMILY_LABEL[family]} "
-                    f"| {'none' if cap is None else f'{cap:g}'} | {_fmt(over_seeds(per))} "
-                    f"| {cost} | {rural['mean']:.2f} ({low:.2f} to {high:.2f}) | "
+                    f"| {POLICY_LABEL[policy]} | {FAMILY_LABEL[family]} | {label} "
+                    f"| {_fmt(over_seeds(per))} | {change} "
+                    f"| {rural['mean']:.2f} ({low:.2f} to {high:.2f}) | "
                     + " | ".join(final)
                     + " |"
                 )
@@ -296,17 +302,37 @@ def cap_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
     )
     return "\n".join(
         [
-            f"| Policy | Outcome model | Cap | Regret at {horizon // 1000}k rounds (95% CI) "
-            f"| Cost of the cap, paired (95% CI) | Rural burden ratio (95% CI) | {finals} |",
+            f"| Policy | Outcome model | {column} | Regret at {horizon // 1000}k rounds "
+            f"(95% CI) | {cost}, paired (95% CI) | Rural burden ratio (95% CI) | {finals} |",
             "|---|---|---|---|---|---|" + "---|" * len(ZIP_SEGMENTS),
             *rows,
             "",
             f"Final regret is per customer over the last tenth of the {horizon // 1000}k "
-            "rounds, "
-            "in expected visits per 1,000; the cost is the capped run's regret minus the "
-            "uncapped run's on the same seed.",
+            "rounds, in expected visits per 1,000; the change is the run's regret minus the "
+            "plain policy's on the same seed.",
         ]
     )
+
+
+def cap_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
+    """Each capped policy at each cap: its regret, the cap's cost, and who it protects."""
+    from fairshare.sweep.runner import CAPS
+
+    variants = [(f"{c:g}", f"capped-{c}") for c in CAPS]
+    return _variant_table(runs, variants, column="Cap", cost="Cost of the cap")
+
+
+REMEDY_LABEL = {
+    "by-zip": "One model per zip code type",
+    "floor-0.05": "Floor of 5% when over its share",
+    "floor-0.2": "Floor of 20% when over its share",
+}
+
+
+def remedy_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
+    """Each remedy beside the plain policy: regret, its change, and who it protects."""
+    variants = [(label, kind) for kind, label in REMEDY_LABEL.items()]
+    return _variant_table(runs, variants, column="Remedy", cost="Change in regret")
 
 
 SHIFT_LABEL = {
