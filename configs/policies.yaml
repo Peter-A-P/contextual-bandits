@@ -11,6 +11,7 @@
 tuned: true
 sweep:
 - sweep-20261108T012230Z
+- sweep-20261108T015208Z
 policies:
   uniform: {}
   fixed-test:
@@ -25,4 +26,4 @@ policies:
   neural-linear:
     v: 0.15641239125912115
   vowpal-wabbit:
-    explore: --epsilon 0.00202477
+    explore: --epsilon 0.00045968
