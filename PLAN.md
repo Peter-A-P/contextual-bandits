@@ -133,8 +133,16 @@ the false-alarm rate in the quiet period.
 
 The incumbent practice is a fixed test, then commitment. For each learning policy the
 crossover is the first round after which its cumulative reward stays above the fixed test's
-on the same seeds, with an interval over seeds. Below the crossover the fixed test is the
-better tool, and it also gives cleaner inference: the README states that the arm means a
+on the same seeds, with an interval over seeds.
+
+Amended 2026-11-08, after the first reporting runs: the fixed test spends its whole sample
+(6,663 rounds) sending the three emails uniformly, so every learner is ahead of it from the
+first 500 rounds on every seed, and the crossover as first defined is always the first grid
+point. The question that separates the policies is the reverse one: whether the committed
+fixed test catches up, on what share of seeds, and from which round. The README reports
+both directions, the share of seeds on which the learner is still ahead at 200k rounds
+(Wilson interval) and the median round from which the fixed test leads for good. Where the
+fixed test catches up it is the better tool, and it also gives cleaner inference: the README states that the arm means a
 bandit reports are biased by its own adaptive sampling, and that a team needing an unbiased
 effect estimate should run the test.
 

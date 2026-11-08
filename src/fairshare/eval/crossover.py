@@ -6,10 +6,16 @@ luck (PLAN.md section 2.6). A policy still at or below the fixed test at the las
 has no crossover within the horizon on that seed. Over seeds: the median crossover with a
 bootstrap interval, and the share of seeds that crossed at all, since a mean over seeds that
 did not cross would be undefined.
+
+The fixed test explores uniformly for its whole sample, so every learner is ahead early; the
+question the first runs answered (2026-11-08) is the reverse one: whether, once committed,
+the fixed test catches up and from when. That is the same function with the arguments
+swapped, and the README reports both.
 """
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -28,6 +34,17 @@ def crossover_round(learner: Sequence[float], fixed: Sequence[float], grid: int)
     return (first + 1) * grid
 
 
+def wilson_interval(hits: int, n: int, level: float = 0.95) -> tuple[float, float]:
+    """Wilson score interval for a share of ``hits`` in ``n``."""
+    from scipy.stats import norm
+
+    z = float(norm.ppf(0.5 + level / 2))
+    p = hits / n
+    centre = (p + z * z / (2 * n)) / (1 + z * z / n)
+    half = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return max(0.0, centre - half), min(1.0, centre + half)
+
+
 def crossover_over_seeds(
     learner: Mapping[int, Sequence[float]],
     fixed: Mapping[int, Sequence[float]],
@@ -43,7 +60,11 @@ def crossover_over_seeds(
         raise ValueError(msg)
     rounds = [crossover_round(learner[s], fixed[s], grid) for s in sorted(learner)]
     crossed = np.array([r for r in rounds if r is not None], dtype=np.float64)
-    out: dict[str, Any] = {"share_crossed": crossed.size / len(rounds), "n_seeds": len(rounds)}
+    out: dict[str, Any] = {
+        "share_crossed": crossed.size / len(rounds),
+        "share_ci": wilson_interval(crossed.size, len(rounds), level),
+        "n_seeds": len(rounds),
+    }
     if crossed.size == 0:
         out |= {"median": None, "ci": None}
         return out

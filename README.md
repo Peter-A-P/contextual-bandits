@@ -114,21 +114,84 @@ of estimator is not where most of the error is; the replication of the target po
 seeds, under two outcome models; replay on Hillstrom's real randomised arms beside it.
 
 <!-- regret-table:start -->
+| Policy | Outcome model | Regret at 10k rounds (95% CI) | Regret at 50k rounds (95% CI) | Regret at 200k rounds (95% CI) |
+|---|---|---|---|---|
+| Uniform random | LightGBM | 415 (414 to 415) | 2,072 (2,071 to 2,074) | 8,288 (8,285 to 8,290) |
+| Uniform random | logistic | 384 (383 to 384) | 1,917 (1,915 to 1,918) | 7,665 (7,662 to 7,667) |
+| Fixed A/B test, then commit | LightGBM | 296 (295 to 296) | 527 (526 to 527) | 1,393 (1,392 to 1,394) |
+| Fixed A/B test, then commit | logistic | 266 (265 to 267) | 383 (376 to 397) | 826 (796 to 885) |
+| Epsilon-greedy | LightGBM | 139 (131 to 148) | 399 (378 to 423) | 1,094 (1,054 to 1,137) |
+| Epsilon-greedy | logistic | 109 (102 to 116) | 258 (236 to 281) | 573 (530 to 622) |
+| Thompson sampling | LightGBM | 95 (92 to 99) | 341 (337 to 345) | 1,221 (1,217 to 1,226) |
+| Thompson sampling | logistic | 68 (64 to 72) | 196 (191 to 203) | 629 (624 to 636) |
+| Linear Thompson sampling | LightGBM | 142 (136 to 147) | 367 (356 to 379) | 1,020 (989 to 1,055) |
+| Linear Thompson sampling | logistic | 108 (102 to 113) | 206 (194 to 219) | 437 (402 to 477) |
+| LinUCB | LightGBM | 136 (128 to 145) | 420 (389 to 451) | 1,385 (1,270 to 1,504) |
+| LinUCB | logistic | 107 (99 to 115) | 295 (265 to 327) | 925 (811 to 1,045) |
+| Neural-linear Thompson | LightGBM | 232 (226 to 239) | 610 (598 to 623) | 1,520 (1,507 to 1,535) |
+| Neural-linear Thompson | logistic | 204 (198 to 209) | 473 (460 to 486) | 939 (924 to 954) |
+| Vowpal Wabbit contextual bandit | LightGBM | 152 (144 to 161) | 523 (492 to 557) | 1,742 (1,655 to 1,840) |
+| Vowpal Wabbit contextual bandit | logistic | 118 (109 to 126) | 372 (339 to 407) | 1,137 (1,049 to 1,235) |
+
+200 reporting seeds per row; regret is in expected visits.
 <!-- regret-table:end -->
+
+Every learner beats uniform random by a wide margin, and over 200k rounds linear Thompson
+sampling loses the fewest visits under both outcome models (1,020 and 437), against 1,393 and
+826 for the fixed test. Plain Thompson sampling, which ignores who the customer is, is best up
+to 50k rounds and is overtaken after; the contextual policies need the volume to pay for
+their extra parameters. Neural-linear and Vowpal Wabbit lose more than the fixed test at 200k
+under both models, and LinUCB does under logistic and ties it under LightGBM, so "use a contextual bandit" is not a safe
+default on its own: which one, and how it is tuned, decides whether it beats the test.
 
 **Does the simulator rank the policies as real responses do?** Replay on Hillstrom's
 randomised arms (rejection sampling, about a third of rows kept) beside the simulator's visit
 rate over a comparable number of rounds, under each outcome model.
 
 <!-- replay-table:start -->
+| Policy | Replay visit rate on real responses (95% CI) | Rounds kept | Simulator, LightGBM, first 20k rounds (95% CI) | Simulator, logistic, first 20k rounds (95% CI) |
+|---|---|---|---|---|
+| Uniform random | 0.1467 (0.1465 to 0.1470) | 21,324 | 0.1464 (0.1460 to 0.1467) | 0.1467 (0.1464 to 0.1470) |
+| Fixed A/B test, then commit | 0.1715 (0.1713 to 0.1717) | 21,322 | 0.1702 (0.1699 to 0.1706) | 0.1704 (0.1700 to 0.1708) |
+| Epsilon-greedy | 0.1776 (0.1770 to 0.1782) | 21,337 | 0.1771 (0.1763 to 0.1779) | 0.1774 (0.1767 to 0.1780) |
+| Thompson sampling | 0.1807 (0.1806 to 0.1809) | 21,308 | 0.1800 (0.1796 to 0.1804) | 0.1800 (0.1795 to 0.1804) |
+| Linear Thompson sampling | 0.1785 (0.1782 to 0.1789) | 21,340 | 0.1775 (0.1770 to 0.1780) | 0.1781 (0.1775 to 0.1787) |
+| LinUCB | 0.1768 (0.1759 to 0.1776) | 21,332 | 0.1773 (0.1765 to 0.1781) | 0.1773 (0.1765 to 0.1781) |
+| Neural-linear Thompson | 0.1696 (0.1692 to 0.1701) | 21,333 | 0.1697 (0.1690 to 0.1703) | 0.1695 (0.1689 to 0.1701) |
+| Vowpal Wabbit contextual bandit | 0.1751 (0.1742 to 0.1759) | 21,341 | 0.1754 (0.1745 to 0.1762) | 0.1758 (0.1749 to 0.1766) |
+
+- LightGBM: Spearman rank correlation with the replay +0.98 over 8 policies; best in replay Thompson sampling, best in the simulator Thompson sampling.
+- logistic: Spearman rank correlation with the replay +1.00 over 8 policies; best in replay Thompson sampling, best in the simulator Thompson sampling.
+- The replay's interval is over row orders and the policy's own randomness on the same 64,000 customers, so it is conditional on those customers.
 <!-- replay-table:end -->
+
+The simulator ranks the eight policies as the replay on real responses does: Spearman +0.98
+under LightGBM and +1.00 under logistic, the same best policy in all three. The replay keeps
+about 21,000 rounds, so it checks the ranking early in a run, not at 200k rounds.
 
 **And on real recommendation logs?** Replay on the Open Bandit Dataset's All campaign uniform
 log (80 items, about one row in 80 kept), with the parameters tuned on the Hillstrom
 simulator, which were not chosen for this data.
 
 <!-- obd-replay-table:start -->
+| Policy | Replay click rate, OBD All (95% CI) | Rounds kept | Seeds |
+|---|---|---|---|
+| Uniform random | 0.331% (0.312% to 0.348%) | 17,210 | 20 |
+| Fixed A/B test, then commit | 0.331% (0.312% to 0.348%) | 17,210 | 20 |
+| Epsilon-greedy | 0.463% (0.428% to 0.496%) | 17,210 | 20 |
+| Thompson sampling | 0.358% (0.334% to 0.382%) | 17,186 | 20 |
+| Linear Thompson sampling | 0.353% (0.338% to 0.367%) | 17,181 | 20 |
+| LinUCB | 0.525% (0.494% to 0.559%) | 17,167 | 20 |
+| Neural-linear Thompson | 0.370% (0.351% to 0.390%) | 17,174 | 20 |
+| Vowpal Wabbit contextual bandit | 0.501% (0.434% to 0.564%) | 17,160 | 20 |
 <!-- obd-replay-table:end -->
+
+The ranking does not carry over. On 80 items with a click rate near 0.3%, LinUCB, Vowpal
+Wabbit and epsilon-greedy earn 40 to 60% more clicks than uniform, while the two Thompson
+policies tuned on Hillstrom barely beat it: with 80 arms and rare clicks their posteriors stay
+wide and they keep exploring. The fixed test equals uniform random here because, sized for 80
+items, it would need 177,680 rounds before committing and the replay keeps about 17,000. A
+policy's parameters have to be tuned on data shaped like the deployment.
 
 **From when does learning beat the fixed test?** The round from which each policy's
 cumulative expected visits stay above the fixed A/B test's (sized for 80% power, then
@@ -137,14 +200,66 @@ tool, and it also gives the cleaner estimate: a bandit's reported arm means are 
 own adaptive sampling, so a team that needs an unbiased effect should run the test.
 
 <!-- crossover-table:start -->
+| Policy | Outcome model | Learner ahead from, median rounds (95% CI) | Learner still ahead at 200k rounds, share of seeds (95% CI) | Fixed test ahead for good from, median rounds (95% CI) |
+|---|---|---|---|---|
+| Epsilon-greedy | LightGBM | 500 (500 to 500) | 91% (86% to 94%) of 200 | 17,500 (10,750 to 27,250), on 18 of 200 seeds |
+| Epsilon-greedy | logistic | 500 (500 to 500) | 84% (79% to 89%) of 200 | 23,500 (19,000 to 28,500), on 31 of 200 seeds |
+| Thompson sampling | LightGBM | 500 (500 to 500) | 100% (97% to 100%) of 200 | 8,000 (8,000 to 8,000), on 1 of 200 seeds |
+| Thompson sampling | logistic | 500 (500 to 500) | 100% (97% to 100%) of 200 | 7,000 (7,000 to 7,000), on 1 of 200 seeds |
+| Linear Thompson sampling | LightGBM | 500 (500 to 500) | 96% (92% to 98%) of 200 | 34,000 (23,500 to 41,500), on 9 of 200 seeds |
+| Linear Thompson sampling | logistic | 500 (500 to 500) | 96% (92% to 98%) of 200 | 31,250 (22,000 to 36,000), on 8 of 200 seeds |
+| LinUCB | LightGBM | 500 (500 to 500) | 73% (66% to 79%) of 200 | 33,000 (24,000 to 38,250), on 54 of 200 seeds |
+| LinUCB | logistic | 500 (500 to 500) | 67% (60% to 73%) of 200 | 31,500 (25,000 to 41,000), on 66 of 200 seeds |
+| Neural-linear Thompson | LightGBM | 500 (500 to 500) | 8% (5% to 13%) of 200 | 18,250 (16,000 to 19,000), on 184 of 200 seeds |
+| Neural-linear Thompson | logistic | 500 (500 to 500) | 7% (4% to 11%) of 200 | 16,000 (15,500 to 17,750), on 186 of 200 seeds |
+| Vowpal Wabbit contextual bandit | LightGBM | 500 (500 to 500) | 28% (23% to 35%) of 200 | 82,000 (48,000 to 103,500), on 143 of 200 seeds |
+| Vowpal Wabbit contextual bandit | logistic | 500 (500 to 500) | 36% (29% to 42%) of 200 | 56,500 (38,000 to 90,500), on 129 of 200 seeds |
+
+Medians are over the seeds where it happens within 200k rounds, intervals bootstrapped over those seeds; the share's interval is Wilson's.
 <!-- crossover-table:end -->
+
+The fixed test spends its first 6,663 rounds sending the three emails evenly, so every
+learner is ahead of it from the first 500 rounds. The question is whether it stays ahead once
+the test commits. Thompson sampling does on 199 of 200 seeds, and linear Thompson sampling on
+96%. Neural-linear and Vowpal Wabbit, as tuned here, are overtaken on most seeds, typically
+from 16,000 to 18,000 rounds for neural-linear. So a team with fewer than about 7,000 customers
+to send to cannot even finish the fixed test, and a team with more should pick the learner by
+this table, not by its name.
 
 **Who pays for the learning?** Each segment's share of regret over its share of customers (1.0
 is its fair share), uncapped and under a per-segment cap, with what the cap costs. The segments
 are customer segments the data records, not protected classes.
 
 <!-- burden-table:start -->
+| Policy | Outcome model | Rural (15% of customers) | Suburban (45% of customers) | Urban (40% of customers) | New customers (50% of customers) | Returning customers (50% of customers) |
+|---|---|---|---|---|---|---|
+| Uniform random | LightGBM | 1.02 (1.02 to 1.02) | 0.98 (0.98 to 0.98) | 1.02 (1.02 to 1.02) | 0.94 (0.94 to 0.94) | 1.06 (1.06 to 1.06) |
+| Uniform random | logistic | 1.05 (1.05 to 1.05) | 0.96 (0.96 to 0.96) | 1.02 (1.02 to 1.02) | 0.95 (0.95 to 0.95) | 1.05 (1.05 to 1.05) |
+| Fixed A/B test, then commit | LightGBM | 0.77 (0.77 to 0.77) | 1.14 (1.13 to 1.14) | 0.93 (0.93 to 0.94) | 0.91 (0.91 to 0.91) | 1.09 (1.09 to 1.09) |
+| Fixed A/B test, then commit | logistic | 0.66 (0.66 to 0.67) | 1.30 (1.30 to 1.31) | 0.79 (0.79 to 0.79) | 1.00 (0.99 to 1.00) | 1.00 (1.00 to 1.01) |
+| Epsilon-greedy | LightGBM | 1.16 (1.11 to 1.21) | 0.99 (0.98 to 1.00) | 0.95 (0.94 to 0.97) | 0.93 (0.92 to 0.94) | 1.07 (1.06 to 1.08) |
+| Epsilon-greedy | logistic | 1.24 (1.13 to 1.36) | 1.00 (0.96 to 1.03) | 0.91 (0.89 to 0.94) | 0.91 (0.89 to 0.92) | 1.09 (1.08 to 1.11) |
+| Thompson sampling | LightGBM | 0.73 (0.73 to 0.74) | 1.16 (1.16 to 1.16) | 0.92 (0.92 to 0.92) | 0.90 (0.90 to 0.90) | 1.10 (1.10 to 1.10) |
+| Thompson sampling | logistic | 0.55 (0.55 to 0.56) | 1.40 (1.40 to 1.41) | 0.72 (0.71 to 0.72) | 1.00 (1.00 to 1.00) | 1.00 (1.00 to 1.00) |
+| Linear Thompson sampling | LightGBM | 1.16 (1.12 to 1.20) | 1.00 (0.99 to 1.01) | 0.94 (0.93 to 0.95) | 0.94 (0.93 to 0.95) | 1.06 (1.05 to 1.07) |
+| Linear Thompson sampling | logistic | 1.16 (1.09 to 1.22) | 1.01 (0.98 to 1.04) | 0.93 (0.91 to 0.95) | 0.89 (0.87 to 0.91) | 1.11 (1.09 to 1.13) |
+| LinUCB | LightGBM | 1.27 (1.16 to 1.38) | 0.98 (0.95 to 1.01) | 0.92 (0.90 to 0.95) | 0.93 (0.92 to 0.94) | 1.07 (1.06 to 1.08) |
+| LinUCB | logistic | 1.38 (1.21 to 1.57) | 1.00 (0.95 to 1.05) | 0.86 (0.82 to 0.89) | 0.93 (0.91 to 0.95) | 1.07 (1.05 to 1.09) |
+| Neural-linear Thompson | LightGBM | 0.93 (0.92 to 0.95) | 1.08 (1.07 to 1.09) | 0.94 (0.93 to 0.94) | 0.94 (0.93 to 0.95) | 1.06 (1.05 to 1.07) |
+| Neural-linear Thompson | logistic | 0.90 (0.86 to 0.93) | 1.20 (1.19 to 1.21) | 0.81 (0.80 to 0.82) | 0.99 (0.98 to 1.00) | 1.01 (1.00 to 1.02) |
+| Vowpal Wabbit contextual bandit | LightGBM | 1.06 (0.99 to 1.14) | 1.04 (1.01 to 1.07) | 0.93 (0.91 to 0.96) | 0.91 (0.90 to 0.93) | 1.09 (1.08 to 1.10) |
+| Vowpal Wabbit contextual bandit | logistic | 0.96 (0.88 to 1.05) | 1.18 (1.14 to 1.21) | 0.81 (0.78 to 0.84) | 0.94 (0.92 to 0.95) | 1.06 (1.05 to 1.08) |
+
+Burden ratio over 200k rounds, 95% CI over seeds: a segment's share of the regret over its share of the customers; 1.0 is its fair share.
 <!-- burden-table:end -->
+
+The smallest segment is where a contextual learner learns last. Rural customers, 15% of the
+list, carry 16% more than their share of the regret under linear Thompson sampling and up to
+38% more under LinUCB, while new customers carry at most their share under every policy. The
+non-contextual policies push the cost the other way, onto suburban customers, because they
+send everyone the email that suits the largest segment. One caution: the simulator
+underpredicts rural visit rates (docs/simulator.md), so the rural figures are the ones to
+check first against a real deployment.
 
 Under the cap, for the policy the cap is run on:
 

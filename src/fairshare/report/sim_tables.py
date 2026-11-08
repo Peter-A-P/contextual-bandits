@@ -40,7 +40,9 @@ def load_runs(root: Path) -> dict[tuple[str, str, str], dict[str, Any]]:
     for path in sorted(folder.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         first = data["runs"][0]
-        if "family" in first:
+        if "cap" in first:
+            kind, env = f"capped-{first['cap']}", first["family"]
+        elif "family" in first:
             kind, env = "simulate", first["family"]
         elif "campaign" in first:
             kind, env = "replay-obd", first["campaign"]
@@ -155,11 +157,24 @@ def crossover_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
     from fairshare.eval.crossover import crossover_over_seeds
     from fairshare.sweep.runner import GRID
 
+    horizon = max(HORIZONS) // 1000
     lines = [
-        "| Policy | Outcome model | Crossover with the fixed test, median rounds (95% CI) "
-        "| Seeds that crossed within 200k rounds |",
-        "|---|---|---|---|",
+        "| Policy | Outcome model | Learner ahead from, median rounds (95% CI) "
+        f"| Learner still ahead at {horizon}k rounds, share of seeds (95% CI) "
+        "| Fixed test ahead for good from, median rounds (95% CI) |",
+        "|---|---|---|---|---|",
     ]
+
+    def cell(out: dict[str, Any]) -> str:
+        if out["median"] is None:
+            return "never"
+        low, high = out["ci"]
+        return f"{out['median']:,.0f} ({low:,.0f} to {high:,.0f})"
+
+    def on_seeds(out: dict[str, Any]) -> str:
+        hits = round(out["share_crossed"] * out["n_seeds"])
+        return f", on {hits} of {out['n_seeds']} seeds" if hits else ""
+
     for policy, label in POLICY_LABEL.items():
         if policy in ("uniform", "fixed-test"):
             continue
@@ -170,17 +185,25 @@ def crossover_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
                 continue
             curves = {int(r["seed"]): r["expected_reward_grid"] for r in data["runs"]}
             base = {int(r["seed"]): r["expected_reward_grid"] for r in fixed["runs"]}
-            out = crossover_over_seeds(curves, base, GRID)
-            if out["median"] is None:
-                cell = "none within the horizon"
-            else:
-                low, high = out["ci"]
-                cell = f"{out['median']:,.0f} ({low:,.0f} to {high:,.0f})"
-            lines.append(
-                f"| {label} | {FAMILY_LABEL[family]} | {cell} "
-                f"| {100 * out['share_crossed']:.0f}% of {out['n_seeds']} |"
+            ahead = crossover_over_seeds(curves, base, GRID)
+            behind = crossover_over_seeds(base, curves, GRID)
+            low, high = ahead["share_ci"]
+            share = (
+                f"{100 * ahead['share_crossed']:.0f}% ({100 * low:.0f}% to {100 * high:.0f}%) "
+                f"of {ahead['n_seeds']}"
             )
-    return "\n".join(lines) if len(lines) > 2 else ""
+            lines.append(
+                f"| {label} | {FAMILY_LABEL[family]} | {cell(ahead)} | {share} "
+                f"| {cell(behind)}{on_seeds(behind)} |"
+            )
+    if len(lines) == 2:
+        return ""
+    lines += [
+        "",
+        f"Medians are over the seeds where it happens within {horizon}k rounds, intervals "
+        "bootstrapped over those seeds; the share's interval is Wilson's.",
+    ]
+    return "\n".join(lines)
 
 
 SEGMENTS = ("Rural", "Suburban", "Urban", "New customers", "Returning customers")

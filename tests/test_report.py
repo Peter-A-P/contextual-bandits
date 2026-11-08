@@ -160,7 +160,12 @@ def test_the_crossover_table_compares_each_learner_with_the_fixed_test(tmp_path:
     from fairshare.report.sim_tables import crossover_table, load_runs
 
     table = crossover_table(load_runs(tmp_path))
-    assert "| Thompson sampling | logistic | 1,500 (1,500 to 1,500) | 100% of 3 |" in table
+    assert (
+        "| Thompson sampling | logistic | 1,500 (1,500 to 1,500) | 100% (44% to 100%) of 3 |"
+        in table
+    )
+    # The learner ends ahead on every seed, so the fixed test never takes the lead for good.
+    assert table.splitlines()[2].endswith("| never |")
 
 
 def test_the_burden_table_shows_each_segments_share_and_ratio(tmp_path: Path):
