@@ -40,3 +40,17 @@ def test_alarms_map_to_the_runs_rounds_and_count_by_period():
     segment_rows = np.array([3, 7, 8, 20, 31])
     assert global_rounds([1, 4], segment_rows) == [3, 20]
     assert alarms_in([3, 20, 50], 0, 21) == 2
+
+
+def test_over_seeds_the_median_ignores_censored_runs_and_counts_them():
+    from fairshare.eval.lag import lag_over_seeds
+
+    lags = [
+        {"lag": 100, "censored": False},
+        {"lag": 300, "censored": False},
+        {"lag": None, "censored": True},
+    ]
+    out = lag_over_seeds(lags)
+    assert out["median"] == 200.0
+    assert out["censored_share"] == 1 / 3
+    assert lag_over_seeds([{"lag": None, "censored": True}])["median"] is None

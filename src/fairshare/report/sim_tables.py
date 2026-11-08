@@ -40,7 +40,9 @@ def load_runs(root: Path) -> dict[tuple[str, str, str], dict[str, Any]]:
     for path in sorted(folder.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         first = data["runs"][0]
-        if "remedy" in first:
+        if "lags" in first:
+            kind, env = "shift", first["family"]
+        elif "remedy" in first:
             kind, env = first["remedy"], first["family"]
         elif "cap" in first:
             kind, env = f"capped-{first['cap']}", first["family"]
@@ -303,5 +305,65 @@ def cap_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
             "rounds, "
             "in expected visits per 1,000; the cost is the capped run's regret minus the "
             "uncapped run's on the same seed.",
+        ]
+    )
+
+
+SHIFT_LABEL = {
+    "thompson": "Thompson sampling, stationary",
+    "discounted-thompson": "Discounted Thompson sampling",
+    "sliding-window-ucb": "Sliding-window UCB",
+    "change-detect-thompson": "Thompson sampling with a change detector",
+    "linear-thompson": "Linear Thompson sampling, stationary (reference)",
+}
+
+
+def shift_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
+    """Detection lag and the regret inside it per shift, and false alarms when quiet."""
+    from fairshare.eval.lag import lag_over_seeds
+
+    def lag_cell(lags: list[dict[str, Any]]) -> str:
+        out = lag_over_seeds(lags)
+        censored = f"{100 * out['censored_share']:.0f}% censored"
+        if out["median"] is None:
+            return f"never detected ({censored})"
+        low, high = out["ci"]
+        return f"{out['median']:,.0f} ({low:,.0f} to {high:,.0f}); {censored}"
+
+    lines = [
+        "| Policy | Outcome model | Detection lag, fatigue, median rounds (95% CI) "
+        "| Detection lag, swap | Regret in the window, fatigue (95% CI) "
+        "| Regret in the window, swap (95% CI) | False alarms per 10k quiet rounds (95% CI) |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for policy, label in SHIFT_LABEL.items():
+        for family in FAMILIES:
+            data = runs.get(("shift", policy, family))
+            if data is None:
+                continue
+            rs = data["runs"]
+            cells = [lag_cell([r["lags"][k] for r in rs]) for k in ("fatigue", "swap")]
+            for k in ("fatigue", "swap"):
+                window = {int(r["seed"]): float(r["lags"][k]["window_regret"]) for r in rs}
+                cells.append(_fmt(over_seeds(window)))
+            if "quiet_alarms" in rs[0]:
+                rate = {
+                    int(r["seed"]): 10_000 * r["quiet_alarms"] / r["quiet_rounds"] for r in rs
+                }
+                cells.append(_fmt(over_seeds(rate), 2))
+            else:
+                cells.append("no detector")
+            lines.append(f"| {label} | {FAMILY_LABEL[family]} | " + " | ".join(cells) + " |")
+    if len(lines) == 2:
+        return ""
+    return "\n".join(
+        [
+            *lines,
+            "",
+            "Lag counts the customers whose best email the shift changes, until more than "
+            "half of their last 200 decisions go to the new best; a run that never gets there "
+            "before the next shift is censored, left out of the median and counted. The "
+            "window's regret is every customer's, from the shift to the detection or the "
+            "censoring point.",
         ]
     )

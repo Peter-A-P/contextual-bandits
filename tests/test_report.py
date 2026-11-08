@@ -229,3 +229,39 @@ def test_the_cap_table_pairs_each_cap_with_the_uncapped_run(tmp_path: Path):
         "| Linear Thompson sampling | logistic | 1 | 131 (130 to 132) | 30 (30 to 30) |"
     )
     assert lines[3].endswith("| 2.0 (2.0 to 2.0) |")
+
+
+def test_the_shift_table_shows_lag_window_regret_and_alarms(tmp_path: Path):
+    import json
+
+    from fairshare.report.sim_tables import load_runs, shift_table
+
+    folder = tmp_path / "results" / "runs"
+    folder.mkdir(parents=True)
+
+    def run(seed: int, swap_found: bool) -> dict[str, object]:
+        return {
+            "policy": "change-detect-thompson",
+            "family": "logistic",
+            "seed": seed,
+            "lags": {
+                "fatigue": {"lag": 1_000, "censored": False, "window_regret": 5.0},
+                "swap": {
+                    "lag": 400 if swap_found else None,
+                    "censored": not swap_found,
+                    "window_regret": 2.0,
+                },
+            },
+            "quiet_alarms": 1,
+            "quiet_rounds": 20_000,
+        }
+
+    runs = [run(1, True), run(2, False)]
+    (folder / "shift-change-detect-thompson-logistic.json").write_text(
+        json.dumps({"runs": runs})
+    )
+    table = shift_table(load_runs(tmp_path))
+    row = table.splitlines()[2]
+    assert row.startswith("| Thompson sampling with a change detector | logistic | 1,000")
+    assert "| 400 (400 to 400); 50% censored |" in row
+    assert row.endswith("| 0.50 (0.50 to 0.50) |")

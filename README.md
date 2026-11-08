@@ -302,12 +302,8 @@ approach tried and rejected for the burden; the evidence is in [docs/policies.md
 **How long until it notices?** Rounds from a sealed, unannounced shift until most of the
 affected segment gets the new best message.
 
-| Policy | Detection lag, fatigue | Detection lag, swap | Regret in the window | False alarms, quiet period |
-|---|---|---|---|---|
-| Thompson sampling, stationary | | | | |
-| Discounted Thompson sampling | | | | |
-| Sliding-window UCB | | | | |
-| Thompson sampling with a change detector | | | | |
+<!-- shift-table:start -->
+<!-- shift-table:end -->
 
 **The decision loop's latency** and the cost of each run follow in the same shape, each with its
 interval and its price date.

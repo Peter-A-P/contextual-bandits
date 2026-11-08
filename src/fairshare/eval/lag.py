@@ -66,3 +66,26 @@ def global_rounds(local: list[int], segment_rows: Int) -> list[int]:
 def alarms_in(rounds: list[int], start: int, end: int) -> int:
     """How many alarms fell in ``[start, end)``."""
     return sum(start <= r < end for r in rounds)
+
+
+def lag_over_seeds(
+    lags: list[dict[str, Any]], *, n_boot: int = 2_000, seed: int = 0, level: float = 0.95
+) -> dict[str, Any]:
+    """Median lag over the seeds that detected, its interval, and the share censored."""
+    from fairshare.eval.crossover import wilson_interval
+    from fairshare.ope.estimators import percentile_interval
+
+    found = np.array([g["lag"] for g in lags if not g["censored"]], dtype=np.float64)
+    censored = len(lags) - found.size
+    out: dict[str, Any] = {
+        "n_seeds": len(lags),
+        "censored_share": censored / len(lags),
+        "censored_ci": wilson_interval(censored, len(lags), level),
+    }
+    if found.size == 0:
+        return out | {"median": None, "ci": None}
+    draws = np.random.default_rng(seed).integers(0, found.size, size=(n_boot, found.size))
+    return out | {
+        "median": float(np.median(found)),
+        "ci": percentile_interval(np.median(found[draws], axis=1), level),
+    }

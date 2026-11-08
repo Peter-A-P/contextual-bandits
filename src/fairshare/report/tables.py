@@ -146,6 +146,7 @@ def write_readme(root: Path | None = None) -> list[str]:
         obd_replay_table,
         regret_table,
         replay_table,
+        shift_table,
     )
 
     runs = load_runs(base)
@@ -160,6 +161,9 @@ def write_readme(root: Path | None = None) -> list[str]:
         if any("expected_reward_grid" in d["runs"][0] for d in runs.values()):
             text = replace_between(text, "crossover-table", crossover_table(runs))
             written.append("crossover-table")
+    if any(k[0] == "shift" for k in runs):
+        text = replace_between(text, "shift-table", shift_table(runs))
+        written.append("shift-table")
     if any(k[0] == "replay" for k in runs):
         text = replace_between(text, "replay-table", replay_table(runs))
         written.append("replay-table")
