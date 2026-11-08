@@ -139,6 +139,7 @@ def write_readme(root: Path | None = None) -> list[str]:
             chart.write_text(lift_chart(results), encoding="utf-8", newline="\n")
             written += ["choice-table", "separation-table", CHART_PATH]
     from fairshare.report.sim_tables import (
+        crossover_table,
         load_runs,
         obd_replay_table,
         regret_table,
@@ -149,6 +150,9 @@ def write_readme(root: Path | None = None) -> list[str]:
     if any(k[0] == "simulate" for k in runs):
         text = replace_between(text, "regret-table", regret_table(runs))
         written.append("regret-table")
+        if any("expected_reward_grid" in d["runs"][0] for d in runs.values()):
+            text = replace_between(text, "crossover-table", crossover_table(runs))
+            written.append("crossover-table")
     if any(k[0] == "replay" for k in runs):
         text = replace_between(text, "replay-table", replay_table(runs))
         written.append("replay-table")

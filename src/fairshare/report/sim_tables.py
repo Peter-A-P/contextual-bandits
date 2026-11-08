@@ -148,3 +148,36 @@ def obd_replay_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
             f"| {kept:,.0f} | {value['n_seeds']} |"
         )
     return "\n".join(lines) if len(lines) > 2 else ""
+
+
+def crossover_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
+    """Per learning policy and model: from which round it out-earns the fixed test."""
+    from fairshare.eval.crossover import crossover_over_seeds
+    from fairshare.sweep.runner import GRID
+
+    lines = [
+        "| Policy | Outcome model | Crossover with the fixed test, median rounds (95% CI) "
+        "| Seeds that crossed within 200k rounds |",
+        "|---|---|---|---|",
+    ]
+    for policy, label in POLICY_LABEL.items():
+        if policy in ("uniform", "fixed-test"):
+            continue
+        for family in FAMILIES:
+            data = runs.get(("simulate", policy, family))
+            fixed = runs.get(("simulate", "fixed-test", family))
+            if data is None or fixed is None:
+                continue
+            curves = {int(r["seed"]): r["expected_reward_grid"] for r in data["runs"]}
+            base = {int(r["seed"]): r["expected_reward_grid"] for r in fixed["runs"]}
+            out = crossover_over_seeds(curves, base, GRID)
+            if out["median"] is None:
+                cell = "none within the horizon"
+            else:
+                low, high = out["ci"]
+                cell = f"{out['median']:,.0f} ({low:,.0f} to {high:,.0f})"
+            lines.append(
+                f"| {label} | {FAMILY_LABEL[family]} | {cell} "
+                f"| {100 * out['share_crossed']:.0f}% of {out['n_seeds']} |"
+            )
+    return "\n".join(lines) if len(lines) > 2 else ""

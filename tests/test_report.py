@@ -143,3 +143,21 @@ def test_matching_rankings_give_a_rank_correlation_of_one(tmp_path):
     table = replay_table(load_runs(_runs(tmp_path)))
     assert "Spearman rank correlation with the replay +1.00 over 3 policies" in table
     assert "best in replay Thompson sampling, best in the simulator Thompson sampling" in table
+
+
+def test_the_crossover_table_compares_each_learner_with_the_fixed_test(tmp_path: Path):
+    import json
+
+    folder = tmp_path / "results" / "runs"
+    folder.mkdir(parents=True)
+    curves = {"fixed-test": [1.0, 2.0, 3.0, 4.0], "thompson": [0.5, 1.5, 3.5, 4.5]}
+    for policy, curve in curves.items():
+        runs = [
+            {"policy": policy, "family": "logistic", "seed": s, "expected_reward_grid": curve}
+            for s in range(3)
+        ]
+        (folder / f"simulate-{policy}-logistic.json").write_text(json.dumps({"runs": runs}))
+    from fairshare.report.sim_tables import crossover_table, load_runs
+
+    table = crossover_table(load_runs(tmp_path))
+    assert "| Thompson sampling | logistic | 1,500 (1,500 to 1,500) | 100% of 3 |" in table

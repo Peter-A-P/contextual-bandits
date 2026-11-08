@@ -130,7 +130,14 @@ simulator, which were not chosen for this data.
 <!-- obd-replay-table:start -->
 <!-- obd-replay-table:end -->
 
-The crossover with a fixed A/B test, per policy, follows in week 3.
+**From when does learning beat the fixed test?** The round from which each policy's
+cumulative expected visits stay above the fixed A/B test's (sized for 80% power, then
+committed), on the same customers and the same luck. Below it, the fixed test is the better
+tool, and it also gives the cleaner estimate: a bandit's reported arm means are biased by its
+own adaptive sampling, so a team that needs an unbiased effect should run the test.
+
+<!-- crossover-table:start -->
+<!-- crossover-table:end -->
 
 **Who pays for the learning?** Each segment's share of regret over its share of customers (1.0
 is its fair share), uncapped and under a per-segment cap, with what the cap costs. The segments
