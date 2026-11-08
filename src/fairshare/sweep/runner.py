@@ -13,6 +13,7 @@ untuned, so an untuned run cannot become a reported number by accident.
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cache
@@ -22,7 +23,7 @@ from typing import Any
 import numpy as np
 
 from fairshare.data import hillstrom
-from fairshare.data.registry import repo_root
+from fairshare.data.registry import derived_dir, repo_root
 from fairshare.env.replay import replay
 from fairshare.env.simulator import (
     SIMULATOR_SEED,
@@ -61,11 +62,28 @@ class Segments:
         )
 
 
+def cached_rates(data: hillstrom.Hillstrom, family: Family) -> np.ndarray:
+    """The simulator's expected rates, fitted once per machine and kept in the derived cache.
+
+    Without this every Ray worker refits the outcome models at startup, sixteen at once with
+    LightGBM's eight threads each. The file is keyed by family and seed and holds nothing
+    but the 64,000 by 3 predictions, which the fit reproduces exactly (docs/simulator.md).
+    """
+    path = derived_dir() / "simulator" / f"{family}-{SIMULATOR_SEED}.npy"
+    if path.exists():
+        return np.asarray(np.load(path), dtype=np.float64)
+    mu = expected_visit_rates(data, family, seed=SIMULATOR_SEED)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_suffix(f".{os.getpid()}.tmp.npy")
+    np.save(partial, mu)
+    partial.replace(path)
+    return mu
+
+
 @cache
 def _world(family: Family) -> tuple[Simulator, Segments]:
     data = hillstrom.load()
-    mu = expected_visit_rates(data, family, seed=SIMULATOR_SEED)
-    return Simulator(policy_features(data), mu), Segments.of(data)
+    return Simulator(policy_features(data), cached_rates(data, family)), Segments.of(data)
 
 
 @cache
@@ -192,6 +210,9 @@ def run_ray(
     todo = [j for j in jobs if not _job_path(staging, j).exists()]
     if not todo:
         return 0
+    # Fit each outcome model once here, so the workers read it from the cache.
+    for family in sorted({j[2] for j in todo if j[0] == "simulate"}):
+        _world(family)
     ray.init(ignore_reinit_error=True, include_dashboard=False)
     remote = ray.remote(num_cpus=1)(_run_job)
     pending = {remote.remote(j, tuple(horizons)): j for j in todo}

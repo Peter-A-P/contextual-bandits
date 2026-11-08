@@ -105,6 +105,11 @@ def run_sweep(
         "policies": {},
     }
     seeds = TUNING_SEEDS[:n_seeds]
+    # Fit both outcome models once here, so the trials read them from the cache.
+    from fairshare.sweep.runner import _world
+
+    for family in FAMILIES:
+        _world(family)
     counts = trials if trials is not None else TRIALS
     for i, policy in enumerate(policies):
         space = {k: tune.loguniform(lo, hi) for k, (lo, hi) in SPACES[policy].items()}
