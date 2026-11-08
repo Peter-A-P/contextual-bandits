@@ -12,14 +12,17 @@ untuned, so an untuned run cannot become a reported number by accident.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Sequence
 from dataclasses import dataclass
 from functools import cache
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from fairshare.data import hillstrom
+from fairshare.data.registry import repo_root
 from fairshare.env.replay import replay
 from fairshare.env.simulator import (
     SIMULATOR_SEED,
@@ -150,3 +153,89 @@ def run_local(
     return [
         simulate(p, f, s, horizons=horizons) for p in policies for f in families for s in seeds
     ]
+
+
+def _job_path(staging: Path, job: tuple[str, str, str, int]) -> Path:
+    kind, policy, family, seed = job
+    return staging / kind / policy / family / f"{seed}.json"
+
+
+def _run_job(job: tuple[str, str, str, int], horizons: tuple[int, ...]) -> dict[str, Any]:
+    kind, policy, family, seed = job
+    if kind == "simulate":
+        return simulate(policy, family, seed, horizons=horizons)  # type: ignore[arg-type]
+    return replay_hillstrom(policy, seed)
+
+
+def jobs_for(
+    policies: Sequence[str], families: Sequence[Family], seeds: Sequence[int]
+) -> list[tuple[str, str, str, int]]:
+    """Every simulator job and every Hillstrom replay job for these policies and seeds."""
+    sim = [("simulate", p, f, s) for p in policies for f in families for s in seeds]
+    rep = [("replay", p, "hillstrom", s) for p in policies for s in seeds]
+    return sim + rep
+
+
+def run_ray(
+    jobs: Sequence[tuple[str, str, str, int]],
+    staging: Path,
+    *,
+    horizons: Sequence[int] = HORIZONS,
+) -> int:
+    """Run the jobs not already in ``staging`` as Ray tasks, one CPU each; return how many ran.
+
+    Each finished job is written to its own file as it completes, so a run stopped by the
+    watchdog, the lifetime cap or a spot interruption resumes where it stopped.
+    """
+    import ray
+
+    todo = [j for j in jobs if not _job_path(staging, j).exists()]
+    if not todo:
+        return 0
+    ray.init(ignore_reinit_error=True, include_dashboard=False)
+    remote = ray.remote(num_cpus=1)(_run_job)
+    pending = {remote.remote(j, tuple(horizons)): j for j in todo}
+    while pending:
+        done, _ = ray.wait(list(pending), num_returns=1)
+        job = pending.pop(done[0])
+        path = _job_path(staging, job)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(ray.get(done[0])), encoding="utf-8")
+    return len(todo)
+
+
+def collect(staging: Path, out: Path) -> list[Path]:
+    """Combine the staged job files into one results file per policy and environment."""
+    written = []
+    for kind_dir in sorted(p for p in staging.iterdir() if p.is_dir()):
+        for policy_dir in sorted(p for p in kind_dir.iterdir() if p.is_dir()):
+            for family_dir in sorted(p for p in policy_dir.iterdir() if p.is_dir()):
+                runs = [
+                    json.loads(f.read_text(encoding="utf-8"))
+                    for f in sorted(family_dir.glob("*.json"), key=lambda f: int(f.stem))
+                ]
+                name = f"{kind_dir.name}-{policy_dir.name}-{family_dir.name}.json"
+                path = out / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                text = json.dumps(
+                    {"commit": _commit(), "config": load_config(), "runs": runs}, indent=1
+                )
+                path.write_text(text + "\n", encoding="utf-8", newline="\n")
+                written.append(path)
+    return written
+
+
+def _commit() -> str:
+    marker = repo_root() / "COMMIT"
+    if marker.exists():
+        return marker.read_text(encoding="utf-8").strip()
+    import subprocess
+
+    done = subprocess.run(
+        ["git", "rev-parse", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=repo_root(),
+    )
+    return done.stdout.strip() or "unknown"

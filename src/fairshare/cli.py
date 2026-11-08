@@ -15,6 +15,10 @@ app.add_typer(data_app, name="data")
 app.add_typer(ope_app, name="ope")
 simulate_app = typer.Typer(no_args_is_help=True, help="The semi-synthetic Hillstrom simulator.")
 app.add_typer(simulate_app, name="simulate")
+sweep_app = typer.Typer(
+    no_args_is_help=True, help="Sweeps on tuning seeds; runs on reporting ones."
+)
+app.add_typer(sweep_app, name="sweep")
 
 
 @data_app.command("fetch")
@@ -70,6 +74,67 @@ def simulate_calibrate() -> None:
     text = json.dumps(calibration_report(), indent=2)
     path.write_text(text + "\n", encoding="utf-8", newline="\n")
     typer.echo(f"wrote {path}")
+
+
+@sweep_app.command("tune")
+def sweep_tune(
+    policies: list[str] = typer.Argument(None, help="Policies to sweep; all swept if omitted."),  # noqa: B008
+    smoke: bool = typer.Option(False, help="Two short trials per policy; writes nothing."),
+) -> None:
+    """Ray Tune with Optuna on the tuning seeds; write configs/policies.yaml and results/."""
+    import datetime as dt
+    import json
+    import tempfile
+    from pathlib import Path
+
+    from fairshare.sweep.tune import SPACES, run_sweep, write_sweep
+
+    chosen = policies or list(SPACES)
+    stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%SZ")
+    if smoke:
+        with tempfile.TemporaryDirectory() as tmp:
+            result = run_sweep(
+                chosen,
+                Path(tmp),
+                f"smoke-{stamp}",
+                trials=dict.fromkeys(chosen, 2),
+                horizon=500,
+                n_seeds=1,
+            )
+        best = {p: r["params"] for p, r in result["policies"].items()}
+        typer.echo(json.dumps(best, indent=2))
+        return
+    result = run_sweep(chosen, Path.home() / "ray_results", f"sweep-{stamp}")
+    write_sweep(result)
+    typer.echo(f"wrote configs/policies.yaml and results/sweep.json ({result['name']})")
+
+
+@sweep_app.command("run")
+def sweep_run(
+    policies: list[str] = typer.Argument(None, help="Policies; every policy if omitted."),  # noqa: B008
+    smoke: bool = typer.Option(False, help="Two tuning seeds at short horizons; staged only."),
+    staging: str = typer.Option("~/fairshare-data/runs", help="Where finished jobs are kept."),
+) -> None:
+    """Every policy on the simulator (both models) and in Hillstrom replay, as Ray tasks."""
+    from pathlib import Path
+
+    from fairshare.data.registry import repo_root
+    from fairshare.env.simulator import FAMILIES
+    from fairshare.eval.regret import HORIZONS
+    from fairshare.eval.seeds import REPORTING_SEEDS, TUNING_SEEDS
+    from fairshare.policies.registry import BUILDERS
+    from fairshare.sweep.runner import check_seeds, collect, jobs_for, run_ray
+
+    chosen = policies or list(BUILDERS)
+    seeds = TUNING_SEEDS[:2] if smoke else REPORTING_SEEDS
+    check_seeds(seeds, smoke=smoke)
+    horizons = (500, 2_000) if smoke else HORIZONS
+    where = Path(staging).expanduser() / ("smoke" if smoke else "reporting")
+    ran = run_ray(jobs_for(chosen, FAMILIES, seeds), where, horizons=horizons)
+    typer.echo(f"{ran} jobs run; staged in {where}")
+    if not smoke:
+        for path in collect(where, repo_root() / "results" / "runs"):
+            typer.echo(f"wrote {path}")
 
 
 @app.command("watchdog")

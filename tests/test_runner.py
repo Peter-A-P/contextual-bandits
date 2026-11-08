@@ -40,3 +40,23 @@ def test_a_simulator_job_and_a_replay_job_on_real_hillstrom():
     assert rep["kept_share"] == pytest.approx(1 / 3, abs=0.01)
     # Uniform's replay value is the experiment's mean visit rate, about 0.147.
     assert rep["value"] == pytest.approx(0.147, abs=0.01)
+
+
+def test_jobs_cover_both_models_and_replay():
+    jobs = runner.jobs_for(["uniform", "linucb"], ["lightgbm", "logistic"], [1, 2])
+    assert len(jobs) == 2 * 2 * 2 + 2 * 2
+    assert ("replay", "linucb", "hillstrom", 2) in jobs
+
+
+def test_staged_jobs_are_skipped_and_collected_in_seed_order(tmp_path):
+    import json
+
+    for seed in (10, 2):
+        path = runner._job_path(tmp_path / "stage", ("simulate", "uniform", "logistic", seed))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"seed": seed}))
+    jobs = [("simulate", "uniform", "logistic", s) for s in (2, 10)]
+    assert runner.run_ray(jobs, tmp_path / "stage") == 0  # nothing left to run, Ray not started
+    (written,) = runner.collect(tmp_path / "stage", tmp_path / "out")
+    assert written.name == "simulate-uniform-logistic.json"
+    assert [r["seed"] for r in json.loads(written.read_text())["runs"]] == [2, 10]
