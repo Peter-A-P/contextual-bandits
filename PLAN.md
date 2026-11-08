@@ -305,6 +305,10 @@ seeds go to 100 first (wider intervals, stated), then the second outcome model's
 narrowed to the policies the first model ranks top. Actual spend is recorded next to this
 estimate when the bills arrive, never by editing the estimate.
 
+The hard stop, set on 2026-11-07, is an AWS budget of US$30 a month (CA$40 at 1.35) on the
+rented machine's spot and disk usage, alerting at 50, 80 and 100 percent, behind the watchdog,
+the 12-hour lifetime cap and a spot price cap of US$0.60 an hour (docs/machines.md).
+
 ## 8. Handover and reuse
 
 `fairshare` v0.1.0 at the end of week 4. `fairshare.ope` (seven estimators, the seal, the

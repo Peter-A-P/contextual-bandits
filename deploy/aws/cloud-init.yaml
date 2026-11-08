@@ -1,0 +1,29 @@
+#cloud-config
+# The rented CPU machine (PLAN.md sections 2.7 and 7). Ubuntu 24.04; uv brings Python 3.13.
+# Two spend controls are armed here, before any project code arrives:
+#   - fairshare-lifetime.service powers the machine off 12 hours after every boot, whatever it is
+#     doing (a sweep that needs longer skips its finished jobs after `provision.sh start`);
+#   - the instance is launched with shutdown behaviour "stop", so powering off stops the bill
+#     for compute; the disk stays until teardown.sh.
+# setup.sh then adds the watchdog (fairshare watchdog: thirty minutes under half a core).
+package_update: true
+packages: [curl, git]
+swap:
+  filename: /swapfile
+  size: 16G
+write_files:
+  - path: /etc/systemd/system/fairshare-lifetime.service
+    content: |
+      [Unit]
+      Description=Power off 12 hours after every boot (backstop to the watchdog)
+      [Service]
+      Type=oneshot
+      ExecStart=/usr/sbin/shutdown -h +720
+      RemainAfterExit=yes
+      [Install]
+      WantedBy=multi-user.target
+runcmd:
+  - systemctl daemon-reload
+  - systemctl enable --now fairshare-lifetime.service
+  - su - ubuntu -c "curl -LsSf https://astral.sh/uv/install.sh | sh"
+  - date -u +%FT%TZ > /home/ubuntu/booted-at

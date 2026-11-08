@@ -1,0 +1,12 @@
+[Unit]
+Description=Power off after thirty idle minutes or twelve hours up (fairshare watchdog)
+After=network-online.target
+
+[Service]
+User=ubuntu
+ExecStart=/home/ubuntu/fairshare/.venv/bin/fairshare watchdog --idle-minutes 30 --max-hours 12
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
