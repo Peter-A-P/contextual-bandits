@@ -34,6 +34,8 @@ SCHEDULE_HASH = Path("manifests") / "shift-schedule.sha256"
 #: The control arm (no email), the baseline an email's effect is measured from.
 CONTROL = 2
 ZIP_TYPES = ("Rural", "Suburban", "Urban")
+#: The source data spells one zip code type "Surburban"; the schedule uses the plain word.
+SOURCE_SPELLING = {"Suburban": "Surburban"}
 
 
 class ScheduleError(RuntimeError):
@@ -105,7 +107,11 @@ class Shifts:
             msg = "the arm best for the most customers is no email; fatigue needs an email"
             raise ValueError(msg)
         tired = _fatigued(mu, fatigue_arm, schedule["fatigue"]["fraction"])
-        rows = np.asarray(zip_type) == schedule["swap"]["segment"]
+        segment = schedule["swap"]["segment"]
+        rows = np.asarray(zip_type) == SOURCE_SPELLING.get(segment, segment)
+        if not rows.any():
+            msg = f"no customers in the swap's segment {segment!r}"
+            raise ValueError(msg)
         order = np.argsort(tired[rows].mean(axis=0))[::-1]
         return cls(schedule, fatigue_arm, rows, (int(order[0]), int(order[1])))
 

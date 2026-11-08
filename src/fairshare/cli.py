@@ -19,6 +19,10 @@ sweep_app = typer.Typer(
     no_args_is_help=True, help="Sweeps on tuning seeds; runs on reporting ones."
 )
 app.add_typer(sweep_app, name="sweep")
+shifts_app = typer.Typer(
+    no_args_is_help=True, help="The sealed regime shifts: tuning, then the reporting runs."
+)
+app.add_typer(shifts_app, name="shifts")
 
 
 @data_app.command("fetch")
@@ -149,6 +153,49 @@ def sweep_run(
     if not smoke:
         for path in collect(where, repo_root() / "results" / "runs"):
             typer.echo(f"wrote {path}")
+
+
+@shifts_app.command("tune")
+def shifts_tune(
+    staging: str = typer.Option("~/fairshare-data/runs", help="Where finished jobs are kept."),
+) -> None:
+    """The forgetting parameters' grid on the tuning seeds, under the tuning schedule."""
+    import json
+    from pathlib import Path
+
+    from fairshare.sweep.runner import run_ray
+    from fairshare.sweep.shifts import choose, run_shift_job, tuning_jobs, write_choice
+
+    where = Path(staging).expanduser() / "shift-tune"
+    jobs = tuning_jobs()
+    ran = run_ray(jobs, where, horizons=(), job=run_shift_job)
+    typer.echo(f"{ran} jobs run; staged in {where}")
+    results = [json.loads(p.read_text(encoding="utf-8")) for p in where.rglob("*.json")]
+    choice = choose(results)
+    write_choice(choice)
+    typer.echo(json.dumps(choice["best"], indent=2))
+
+
+@shifts_app.command("run")
+def shifts_run(
+    staging: str = typer.Option("~/fairshare-data/runs", help="Where finished jobs are kept."),
+) -> None:
+    """Every shift policy on the reporting seeds under the sealed schedule."""
+    from pathlib import Path
+
+    from fairshare.data.registry import repo_root
+    from fairshare.env.schedule import load
+    from fairshare.eval.seeds import REPORTING_SEEDS
+    from fairshare.sweep.runner import collect, run_ray
+    from fairshare.sweep.shifts import reporting_jobs, run_shift_job, tuned_params
+
+    load()  # refuses a schedule that does not match its sealed hash
+    tuned_params()  # refuses to run before the tuning has
+    where = Path(staging).expanduser() / "shifts"
+    ran = run_ray(reporting_jobs(REPORTING_SEEDS), where, horizons=(), job=run_shift_job)
+    typer.echo(f"{ran} jobs run; staged in {where}")
+    for path in collect(where, repo_root() / "results" / "runs"):
+        typer.echo(f"wrote {path}")
 
 
 @app.command("watchdog")

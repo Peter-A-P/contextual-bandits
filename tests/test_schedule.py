@@ -54,3 +54,15 @@ def test_fatigue_decays_the_effect_linearly_and_the_swap_trades_two_arms():
     assert out[3].tolist() == pytest.approx([0.20, 0.25, 0.10])  # rural, before the swap
     assert out[4].tolist() == pytest.approx([0.25, 0.20, 0.10])  # rural, after
     assert (out[:, CONTROL] == 0.10).all()
+
+
+def test_the_schedules_suburban_finds_the_sources_surburban():
+    schedule = {
+        "fatigue": {"start": 10, "window": 10, "fraction": 0.5},
+        "swap": {"segment": "Suburban", "start": 30},
+    }
+    mu = np.array([[0.30, 0.20, 0.10], [0.30, 0.25, 0.10]])
+    shifts = Shifts.resolve(schedule, mu, np.array(["Urban", "Surburban"]))
+    assert shifts.swap_rows.tolist() == [False, True]
+    with pytest.raises(ValueError, match="no customers"):
+        Shifts.resolve(schedule, mu, np.array(["Urban", "Rural"]))

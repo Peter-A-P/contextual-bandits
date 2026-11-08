@@ -138,3 +138,28 @@ seeds under both outcome models with the swept `v`, not retuned:
 
 Both floors and the trigger were chosen before the runs, not swept.
 
+## Non-stationary policies and the shift runs
+
+`fairshare.policies.nonstationary`, run by `fairshare shifts tune` and `fairshare shifts run`
+(`fairshare.sweep.shifts`) through the sealed schedule in `fairshare.env.schedule`:
+
+| Policy | How it forgets | Parameters |
+|---|---|---|
+| Thompson sampling, stationary | It does not | none |
+| Discounted Thompson sampling | Every count decays by `gamma` each round | `gamma` |
+| Sliding-window UCB | Only the last `window` rounds count | `window`, `c` |
+| Thompson sampling with a change detector | A two-sided Page-Hinkley test per arm restarts every posterior when it fires | `delta`, `threshold` |
+
+All four are context-free and run as one copy per zip code type (`remedies.BySegment`).
+Stationary linear Thompson sampling runs beside them as the reference. The grid for each
+parameter is fixed in `fairshare.sweep.shifts.GRID`; the choice is the grid point with the
+lowest mean regret over five tuning seeds under both outcome models, under a tuning schedule
+drawn from seed 20261115, never the sealed one (20261114). The chosen values go to
+`configs/shifts.yaml` and every grid point to `results/shift-sweep.json`.
+
+The sealed schedule: a quiet period from round 20,000 to the start of fatigue, in which any
+detector restart is a false alarm; fatigue of the email best for the most customers, whose
+effect over no email decays linearly by the drawn fraction over the drawn window; then, in one
+zip code type, the best and second-best arms trade places. Its hash is in
+`manifests/shift-schedule.sha256`, committed before any policy ran on it.
+

@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import json
 import os
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -26,6 +26,7 @@ from fairshare.data import hillstrom
 from fairshare.data.registry import derived_dir, repo_root
 from fairshare.env.replay import replay
 from fairshare.env.simulator import (
+    FAMILIES,
     SIMULATOR_SEED,
     Family,
     Simulator,
@@ -294,8 +295,12 @@ def run_ray(
     staging: Path,
     *,
     horizons: Sequence[int] = HORIZONS,
+    job: Callable[[tuple[str, str, str, int], tuple[int, ...]], dict[str, Any]] | None = None,
 ) -> int:
     """Run the jobs not already in ``staging`` as Ray tasks, one CPU each; return how many ran.
+
+    ``job`` is the function each task runs (the simulator and replay jobs by default; the
+    shift runs pass their own).
 
     Each finished job is written to its own file as it completes, so a run stopped by the
     watchdog, the lifetime cap or a spot interruption resumes where it stopped.
@@ -306,17 +311,15 @@ def run_ray(
     if not todo:
         return 0
     # Fit each outcome model once here, so the workers read it from the cache.
-    for family in sorted(
-        {j[2] for j in todo if j[0] in ("simulate", *REMEDIES) or j[0].startswith("capped-")}
-    ):
+    for family in sorted({j[2] for j in todo if j[2] in FAMILIES}):
         _world(family)
     ray.init(ignore_reinit_error=True, include_dashboard=False)
-    remote = ray.remote(num_cpus=1)(_run_job)
+    remote = ray.remote(num_cpus=1)(job if job is not None else _run_job)
     pending = {remote.remote(j, tuple(horizons)): j for j in todo}
     while pending:
         done, _ = ray.wait(list(pending), num_returns=1)
-        job = pending.pop(done[0])
-        path = _job_path(staging, job)
+        finished = pending.pop(done[0])
+        path = _job_path(staging, finished)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(ray.get(done[0])), encoding="utf-8")
     return len(todo)

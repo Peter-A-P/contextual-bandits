@@ -140,6 +140,15 @@ Detection lag is the number of rounds from a shift until more than half of the a
 segment's decisions go to the new best arm, reported with the regret paid in that window and
 the false-alarm rate in the quiet period.
 
+Amended 2026-11-08, before any shift run: the four policies are context-free, so each runs as
+one copy per zip code type, which lets the swap in one segment be seen by that segment's copy;
+stationary linear Thompson sampling with its swept parameter runs beside them for reference.
+Their forgetting parameters (discount, window and exploration constant, detector tolerance
+and threshold) are chosen on a fixed grid on the tuning seeds under a second schedule drawn
+from its own seed by the same generator, so nothing is tuned on the sealed schedule. The lag
+is counted among the customers whose best arm the shift changes, over their last 200
+decisions; a policy that never gets there is reported as censored.
+
 ### 2.6 The crossover with a fixed A/B test
 
 The incumbent practice is a fixed test, then commitment. For each learning policy the
