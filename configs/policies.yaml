@@ -8,20 +8,21 @@
 # fixed-test's n_per_arm is sized by sample_size_per_arm for Hillstrom's two best arms' visit
 # rates, 0.18276 and 0.15140 (manifests/hillstrom.json), at alpha 0.05 and 80% power; a test
 # recomputes it. The sweep rewrites everything below this comment.
-tuned: false
-sweep: null
+tuned: true
+sweep:
+- sweep-20261108T012230Z
 policies:
   uniform: {}
   fixed-test:
     n_per_arm: 2221
   epsilon-greedy:
-    epsilon: 0.05
+    epsilon: 0.007985762840965879
   thompson: {}
   linear-thompson:
-    v: 0.1
+    v: 0.19031000150216482
   linucb:
-    alpha: 0.1
+    alpha: 0.026136333568238853
   neural-linear:
-    v: 0.1
+    v: 0.15641239125912115
   vowpal-wabbit:
-    explore: "--epsilon 0.05"
+    explore: --epsilon 0.00202477
