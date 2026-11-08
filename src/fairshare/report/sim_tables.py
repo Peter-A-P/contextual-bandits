@@ -240,3 +240,66 @@ def burden_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
         "the regret over its share of the customers; 1.0 is its fair share.",
     ]
     return "\n".join(lines)
+
+
+ZIP_SEGMENTS = ("Rural", "Suburban", "Urban")
+
+
+def cap_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
+    """Each capped policy at each cap: its regret, the cap's cost, and who it protects."""
+    from fairshare.eval.burden import burden_over_seeds
+    from fairshare.eval.regret import paired_difference
+    from fairshare.sweep.runner import CAPS
+
+    horizon = max(HORIZONS)
+    key = str(horizon)
+    capped = sorted({k[1] for k in runs if k[0].startswith("capped-")})
+    rows = []
+    for policy in (p for p in POLICY_LABEL if p in capped):
+        for family in FAMILIES:
+            base = runs.get(("simulate", policy, family))
+            if base is None:
+                continue
+            free = _per_seed(base["runs"], "regret", key)
+            for cap in (None, *CAPS):
+                data = base if cap is None else runs.get((f"capped-{cap}", policy, family))
+                if data is None:
+                    continue
+                per = _per_seed(data["runs"], "regret", key)
+                cost = "" if cap is None else _fmt(paired_difference(per, free))
+                rural = burden_over_seeds(data["runs"], "Rural", horizon)
+                low, high = rural["ci"]
+                final = []
+                for segment in ZIP_SEGMENTS:
+                    rate = {
+                        int(r["seed"]): 1000
+                        * float(r["segments"][segment]["final_regret_rate"])
+                        for r in data["runs"]
+                        if r["segments"][segment]["final_regret_rate"] is not None
+                    }
+                    final.append(_fmt(over_seeds(rate), 1))
+                rows.append(
+                    f"| {POLICY_LABEL[policy]} | {FAMILY_LABEL[family]} "
+                    f"| {'none' if cap is None else f'{cap:g}'} | {_fmt(over_seeds(per))} "
+                    f"| {cost} | {rural['mean']:.2f} ({low:.2f} to {high:.2f}) | "
+                    + " | ".join(final)
+                    + " |"
+                )
+    if not rows:
+        return ""
+    finals = " | ".join(
+        f"Final regret per 1,000 {s.lower()} customers (95% CI)" for s in ZIP_SEGMENTS
+    )
+    return "\n".join(
+        [
+            f"| Policy | Outcome model | Cap | Regret at {horizon // 1000}k rounds (95% CI) "
+            f"| Cost of the cap, paired (95% CI) | Rural burden ratio (95% CI) | {finals} |",
+            "|---|---|---|---|---|---|" + "---|" * len(ZIP_SEGMENTS),
+            *rows,
+            "",
+            f"Final regret is per customer over the last tenth of the {horizon // 1000}k "
+            "rounds, "
+            "in expected visits per 1,000; the cost is the capped run's regret minus the "
+            "uncapped run's on the same seed.",
+        ]
+    )

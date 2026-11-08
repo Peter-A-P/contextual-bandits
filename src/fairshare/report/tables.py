@@ -140,6 +140,7 @@ def write_readme(root: Path | None = None) -> list[str]:
             written += ["choice-table", "separation-table", CHART_PATH]
     from fairshare.report.sim_tables import (
         burden_table,
+        cap_table,
         crossover_table,
         load_runs,
         obd_replay_table,
@@ -153,6 +154,9 @@ def write_readme(root: Path | None = None) -> list[str]:
         written.append("regret-table")
         text = replace_between(text, "burden-table", burden_table(runs))
         written.append("burden-table")
+        if any(k[0].startswith("capped-") for k in runs):
+            text = replace_between(text, "cap-table", cap_table(runs))
+            written.append("cap-table")
         if any("expected_reward_grid" in d["runs"][0] for d in runs.values()):
             text = replace_between(text, "crossover-table", crossover_table(runs))
             written.append("crossover-table")

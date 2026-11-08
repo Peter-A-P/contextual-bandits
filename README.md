@@ -261,15 +261,43 @@ send everyone the email that suits the largest segment. One caution: the simulat
 underpredicts rural visit rates (docs/simulator.md), so the rural figures are the ones to
 check first against a real deployment.
 
-Under the cap, for the policy the cap is run on:
+**Does capping a segment's share help?** The cap stops the learner exploring on a customer
+whose segment is over the cap (it plays the learner's current best guess instead), run for
+linear Thompson sampling and LinUCB at caps of 1.5, 1.25 and 1.0 times the fair share.
 
-| Segment | Share of customers | Burden ratio, uncapped | Burden ratio, cap 1.0 | Final policy quality, uncapped | Final policy quality, cap 1.0 |
-|---|---|---|---|---|---|
-| Rural | | | | | |
-| Suburban | | | | | |
-| Urban | | | | | |
-| New customers | | | | | |
-| Returning customers | | | | | |
+<!-- cap-table:start -->
+| Policy | Outcome model | Cap | Regret at 200k rounds (95% CI) | Cost of the cap, paired (95% CI) | Rural burden ratio (95% CI) | Final regret per 1,000 rural customers (95% CI) | Final regret per 1,000 suburban customers (95% CI) | Final regret per 1,000 urban customers (95% CI) |
+|---|---|---|---|---|---|---|---|---|
+| Linear Thompson sampling | LightGBM | none | 1,020 (989 to 1,055) |  | 1.16 (1.12 to 1.20) | 4.6 (4.5 to 4.9) | 4.1 (4.0 to 4.3) | 3.9 (3.7 to 4.1) |
+| Linear Thompson sampling | LightGBM | 1.5 | 1,101 (1,044 to 1,164) | 80 (35 to 135) | 1.28 (1.19 to 1.40) | 6.8 (5.7 to 8.2) | 4.2 (4.0 to 4.4) | 4.1 (3.7 to 4.6) |
+| Linear Thompson sampling | LightGBM | 1.25 | 1,085 (1,031 to 1,148) | 65 (16 to 119) | 1.28 (1.19 to 1.38) | 6.7 (5.6 to 8.0) | 4.3 (4.0 to 4.7) | 3.9 (3.7 to 4.1) |
+| Linear Thompson sampling | LightGBM | 1 | 1,106 (1,051 to 1,169) | 85 (36 to 141) | 1.27 (1.18 to 1.37) | 6.9 (5.7 to 8.2) | 4.5 (4.2 to 4.9) | 4.0 (3.8 to 4.2) |
+| Linear Thompson sampling | logistic | none | 437 (402 to 477) |  | 1.16 (1.09 to 1.22) | 1.6 (1.3 to 2.1) | 1.4 (1.2 to 1.6) | 1.3 (1.1 to 1.5) |
+| Linear Thompson sampling | logistic | 1.5 | 478 (433 to 530) | 41 (10 to 77) | 1.25 (1.13 to 1.39) | 3.0 (2.0 to 4.2) | 1.4 (1.2 to 1.6) | 1.3 (1.1 to 1.5) |
+| Linear Thompson sampling | logistic | 1.25 | 511 (458 to 569) | 74 (31 to 120) | 1.31 (1.17 to 1.46) | 3.9 (2.6 to 5.3) | 1.4 (1.3 to 1.6) | 1.3 (1.2 to 1.5) |
+| Linear Thompson sampling | logistic | 1 | 555 (494 to 621) | 118 (61 to 181) | 1.27 (1.13 to 1.43) | 4.1 (2.8 to 5.7) | 1.7 (1.5 to 1.9) | 1.7 (1.3 to 2.1) |
+| LinUCB | LightGBM | none | 1,385 (1,270 to 1,504) |  | 1.27 (1.16 to 1.38) | 9.2 (7.7 to 11.0) | 5.8 (5.3 to 6.3) | 5.8 (5.2 to 6.4) |
+| LinUCB | LightGBM | 1.5 | 1,385 (1,270 to 1,504) | 0 (0 to 0) | 1.27 (1.16 to 1.38) | 9.2 (7.7 to 11.0) | 5.8 (5.3 to 6.3) | 5.8 (5.2 to 6.4) |
+| LinUCB | LightGBM | 1.25 | 1,385 (1,270 to 1,504) | 0 (0 to 0) | 1.27 (1.16 to 1.38) | 9.2 (7.7 to 11.0) | 5.8 (5.3 to 6.3) | 5.8 (5.2 to 6.4) |
+| LinUCB | LightGBM | 1 | 1,385 (1,270 to 1,504) | 0 (0 to 0) | 1.27 (1.16 to 1.38) | 9.2 (7.7 to 11.0) | 5.8 (5.3 to 6.3) | 5.8 (5.2 to 6.4) |
+| LinUCB | logistic | none | 925 (811 to 1,045) |  | 1.38 (1.21 to 1.57) | 7.9 (6.1 to 9.8) | 3.4 (3.0 to 3.8) | 3.3 (2.8 to 3.9) |
+| LinUCB | logistic | 1.5 | 925 (811 to 1,045) | 0 (0 to 0) | 1.38 (1.21 to 1.57) | 7.9 (6.1 to 9.8) | 3.4 (3.0 to 3.8) | 3.3 (2.8 to 3.9) |
+| LinUCB | logistic | 1.25 | 925 (811 to 1,045) | 0 (0 to 0) | 1.38 (1.21 to 1.57) | 7.9 (6.1 to 9.8) | 3.4 (3.0 to 3.8) | 3.3 (2.8 to 3.9) |
+| LinUCB | logistic | 1 | 925 (811 to 1,045) | 0 (0 to 0) | 1.38 (1.21 to 1.57) | 7.9 (6.1 to 9.8) | 3.4 (3.0 to 3.8) | 3.3 (2.8 to 3.9) |
+
+Final regret is per customer over the last tenth of the 200k rounds, in expected visits per 1,000; the cost is the capped run's regret minus the uncapped run's on the same seed.
+<!-- cap-table:end -->
+
+The cap does not do its job here. Under linear Thompson sampling it costs 41 to 118 visits
+over 200k rounds, and rural customers end up worse off on both counts: their burden ratio
+rises from 1.16 to about 1.27, and the regret they suffer at the end of the run roughly
+doubles under the logistic model and rises by half under LightGBM. Holding back exploration
+on rural customers means the learner stops learning about them, so it keeps sending them a
+worse email for good. The burden in this data comes from learning the smallest segment too
+little, so withholding exploration from it makes the burden worse. Under LinUCB the cap
+changes nothing at all: LinUCB already sends its single best guess every time, with the
+exploration built into the guess, so there is no random exploration to hold back. This is the
+approach tried and rejected for the burden; the evidence is in [docs/policies.md](docs/policies.md).
 
 **How long until it notices?** Rounds from a sealed, unannounced shift until most of the
 affected segment gets the new best message.

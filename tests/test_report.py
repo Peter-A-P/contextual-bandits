@@ -195,3 +195,37 @@ def test_the_burden_table_shows_each_segments_share_and_ratio(tmp_path: Path):
     table = burden_table(load_runs(tmp_path))
     assert "Rural (20% of customers)" in table
     assert "| LinUCB | logistic | 2.00 (2.00 to 2.00) | 0.75 (0.75 to 0.75)" in table
+
+
+def test_the_cap_table_pairs_each_cap_with_the_uncapped_run(tmp_path: Path):
+    import json
+
+    from fairshare.report.sim_tables import SEGMENTS, cap_table, load_runs
+
+    folder = tmp_path / "results" / "runs"
+    folder.mkdir(parents=True)
+
+    def run(seed: int, regret: float, cap: float | None) -> dict[str, object]:
+        seg = {"200000": {"rounds": 50_000, "regret": regret / 4}, "final_regret_rate": 0.002}
+        out: dict[str, object] = {
+            "policy": "linear-thompson",
+            "family": "logistic",
+            "seed": seed,
+            "regret": {"200000": regret},
+            "segments": dict.fromkeys(SEGMENTS, seg),
+        }
+        return out if cap is None else {**out, "cap": cap}
+
+    free = [run(s, 100.0 + s, None) for s in range(3)]
+    held = [run(s, 130.0 + s, 1.0) for s in range(3)]
+    (folder / "simulate-linear-thompson-logistic.json").write_text(json.dumps({"runs": free}))
+    (folder / "capped-1.0-linear-thompson-logistic.json").write_text(json.dumps({"runs": held}))
+    lines = cap_table(load_runs(tmp_path)).splitlines()
+    assert lines[2].startswith(
+        "| Linear Thompson sampling | logistic | none | 101 (100 to 102) |  |"
+    )
+    # The cost is paired by seed: exactly 30 on every seed, so its interval has no width.
+    assert lines[3].startswith(
+        "| Linear Thompson sampling | logistic | 1 | 131 (130 to 132) | 30 (30 to 30) |"
+    )
+    assert lines[3].endswith("| 2.0 (2.0 to 2.0) |")

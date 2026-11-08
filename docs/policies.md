@@ -99,3 +99,24 @@ The toy test: two segments of 20% and 80% with opposite best emails. Uncapped, l
 sampling leaves the small segment carrying 2.3 times its share over 20,000 rounds; at a cap of
 1.5 it carries 1.50, and at 1.0 it carries 1.00. On the toy the cap also lowers total regret,
 which is a property of the toy, not a claim.
+
+### What the cap did on Hillstrom (rejected, 2026-11-08)
+
+Run for linear Thompson sampling and LinUCB at caps of 1.5, 1.25 and 1.0, 200 reporting seeds
+under both outcome models (the cap table in the README). It failed in both of the ways it
+could:
+
+- Under linear Thompson sampling every cap raised total regret (by 41 to 118 visits over 200k
+  rounds, paired intervals above zero), raised the rural burden ratio from 1.16 to between
+  1.25 and 1.31, and raised the rural customers' regret per round over the last tenth of the
+  run from 4.6 to about 6.8 per 1,000 under LightGBM and from 1.6 to between 3.0 and 4.1
+  under logistic. On the toy, the small segment's burden came from exploration it did not
+  need; on Hillstrom it comes from the learner not yet knowing the smallest segment, and
+  holding a segment to the current guess stops the learner from finding out.
+- Under LinUCB the cap is inert, identical to the uncapped run on every seed: LinUCB's stated
+  distribution already puts all its mass on one action (its exploration is in the bonus, not
+  in randomness), so "play the mode" is what it does anyway.
+
+A wrapper that changes only whether a segment may explore cannot help a policy that explores
+by optimism, and hurts one that explores by sampling when the burden comes from too little
+knowledge. Any remedy has to give the burdened segment more information, not less.
