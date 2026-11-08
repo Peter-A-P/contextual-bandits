@@ -181,3 +181,39 @@ def crossover_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
                 f"| {100 * out['share_crossed']:.0f}% of {out['n_seeds']} |"
             )
     return "\n".join(lines) if len(lines) > 2 else ""
+
+
+SEGMENTS = ("Rural", "Suburban", "Urban", "New customers", "Returning customers")
+
+
+def burden_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
+    """Each segment's burden ratio over the whole run, per policy and outcome model."""
+    from fairshare.eval.burden import burden_over_seeds, customer_share
+
+    horizon = max(HORIZONS)
+    shares: dict[str, float] = {}
+    rows = []
+    for policy, label in POLICY_LABEL.items():
+        for family in FAMILIES:
+            data = runs.get(("simulate", policy, family))
+            if data is None:
+                continue
+            cells = []
+            for segment in SEGMENTS:
+                shares.setdefault(segment, customer_share(data["runs"], segment, horizon))
+                b = burden_over_seeds(data["runs"], segment, horizon)
+                low, high = b["ci"]
+                cells.append(f"{b['mean']:.2f} ({low:.2f} to {high:.2f})")
+            rows.append(f"| {label} | {FAMILY_LABEL[family]} | " + " | ".join(cells) + " |")
+    if not rows:
+        return ""
+    head = " | ".join(f"{s} ({100 * shares[s]:.0f}% of customers)" for s in SEGMENTS)
+    lines = [
+        f"| Policy | Outcome model | {head} |",
+        "|---|---|" + "---|" * len(SEGMENTS),
+        *rows,
+        "",
+        f"Burden ratio over {horizon // 1000}k rounds, 95% CI over seeds: a segment's share of "
+        "the regret over its share of the customers; 1.0 is its fair share.",
+    ]
+    return "\n".join(lines)

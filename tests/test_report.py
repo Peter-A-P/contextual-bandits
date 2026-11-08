@@ -161,3 +161,32 @@ def test_the_crossover_table_compares_each_learner_with_the_fixed_test(tmp_path:
 
     table = crossover_table(load_runs(tmp_path))
     assert "| Thompson sampling | logistic | 1,500 (1,500 to 1,500) | 100% of 3 |" in table
+
+
+def test_the_burden_table_shows_each_segments_share_and_ratio(tmp_path: Path):
+    import json
+
+    from fairshare.report.sim_tables import SEGMENTS, burden_table, load_runs
+
+    folder = tmp_path / "results" / "runs"
+    folder.mkdir(parents=True)
+    rounds = {"Rural": 40_000, "Suburban": 80_000, "Urban": 80_000}
+    rounds |= {"New customers": 100_000, "Returning customers": 100_000}
+    regret = {"Rural": 40.0, "Suburban": 30.0, "Urban": 30.0}
+    regret |= {"New customers": 50.0, "Returning customers": 50.0}
+    runs = [
+        {
+            "policy": "linucb",
+            "family": "logistic",
+            "seed": s,
+            "regret": {"200000": 100.0},
+            "segments": {
+                g: {"200000": {"rounds": rounds[g], "regret": regret[g]}} for g in SEGMENTS
+            },
+        }
+        for s in range(3)
+    ]
+    (folder / "simulate-linucb-logistic.json").write_text(json.dumps({"runs": runs}))
+    table = burden_table(load_runs(tmp_path))
+    assert "Rural (20% of customers)" in table
+    assert "| LinUCB | logistic | 2.00 (2.00 to 2.00) | 0.75 (0.75 to 0.75)" in table

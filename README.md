@@ -143,6 +143,11 @@ own adaptive sampling, so a team that needs an unbiased effect should run the te
 is its fair share), uncapped and under a per-segment cap, with what the cap costs. The segments
 are customer segments the data records, not protected classes.
 
+<!-- burden-table:start -->
+<!-- burden-table:end -->
+
+Under the cap, for the policy the cap is run on:
+
 | Segment | Share of customers | Burden ratio, uncapped | Burden ratio, cap 1.0 | Final policy quality, uncapped | Final policy quality, cap 1.0 |
 |---|---|---|---|---|---|
 | Rural | | | | | |
