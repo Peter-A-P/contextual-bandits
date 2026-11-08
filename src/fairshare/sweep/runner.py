@@ -38,6 +38,11 @@ from fairshare.policies.registry import load_config, make
 
 #: The caps the burden analysis runs (PLAN.md section 2.3).
 CAPS: tuple[float, ...] = (1.5, 1.25, 1.0)
+#: The remedies run after the cap was rejected (PLAN.md section 2.3, amended 2026-11-08): one
+#: model per zip code type, and a uniform floor of 5% or 20% for a segment over its share.
+#: Both floors and the trigger of 1.0 were set before the runs, not tuned.
+REMEDIES: tuple[str, ...] = ("by-zip", "floor-0.05", "floor-0.2")
+FLOOR_TRIGGER = 1.0
 #: The last 1 / FINAL_SHARE of a run measures the final policy quality per segment.
 FINAL_SHARE = 10
 #: Where the zip code one-hot columns sit in ``policy_features``: after the six numeric ones.
@@ -126,19 +131,37 @@ def simulate(
     horizons: Sequence[int] = HORIZONS,
     params: dict[str, Any] | None = None,
     cap: float | None = None,
+    remedy: str | None = None,
 ) -> dict[str, Any]:
     """Run one policy for ``max(horizons)`` rounds on one seed; return its summary.
 
     With ``cap``, the policy runs inside the per-segment cap over the three zip code types
-    (``fairshare.policies.capped``).
+    (``fairshare.policies.capped``); with ``remedy``, inside one of ``REMEDIES``
+    (``fairshare.policies.remedies``).
     """
     sim, segments = _world(family)
     n_features = sim.features.shape[1]
-    policy_obj = make(policy, 3, n_features, seed, params)
+    policy_obj: Any = make(policy, 3, n_features, seed, params)
     if cap is not None:
         from fairshare.policies.capped import Capped
 
         policy_obj = Capped(policy_obj, zip_segment, 3, cap=cap, seed=seed)
+    if remedy == "by-zip":
+        from fairshare.policies.remedies import BySegment
+
+        policy_obj = BySegment(
+            lambda s: make(policy, 3, n_features, s, params), zip_segment, 3, seed=seed
+        )
+    elif remedy is not None and remedy.startswith("floor-"):
+        from fairshare.policies.remedies import Floor
+
+        eps = float(remedy.removeprefix("floor-"))
+        policy_obj = Floor(
+            policy_obj, zip_segment, 3, trigger=FLOOR_TRIGGER, epsilon=eps, seed=seed
+        )
+    elif remedy is not None:
+        msg = f"unknown remedy {remedy!r}; expected one of {REMEDIES}"
+        raise ValueError(msg)
     n_rounds = max(horizons)
     run = sim.run(policy_obj, n_rounds, seed=seed)
     tail = np.arange(n_rounds) >= n_rounds - n_rounds // FINAL_SHARE
@@ -223,6 +246,11 @@ def _run_job(job: tuple[str, str, str, int], horizons: tuple[int, ...]) -> dict[
             **simulate(policy, family, seed, horizons=horizons, cap=cap),  # type: ignore[arg-type]
             "cap": cap,
         }
+    if kind in REMEDIES:
+        return {
+            **simulate(policy, family, seed, horizons=horizons, remedy=kind),  # type: ignore[arg-type]
+            "remedy": kind,
+        }
     if kind == "replay-obd":
         from fairshare.env.obd_replay import replay_obd
 
@@ -237,6 +265,7 @@ def jobs_for(
     *,
     obd_seeds: int = 0,
     capped_policies: Sequence[str] = (),
+    remedy_policies: Sequence[str] = (),
 ) -> list[tuple[str, str, str, int]]:
     """Every simulator and Hillstrom replay job, and OBD replay on the first ``obd_seeds``.
 
@@ -254,7 +283,10 @@ def jobs_for(
         for f in families
         for s in seeds
     ]
-    return sim + rep + obd + capped
+    remedies = [
+        (r, p, f, s) for r in REMEDIES for p in remedy_policies for f in families for s in seeds
+    ]
+    return sim + rep + obd + capped + remedies
 
 
 def run_ray(
@@ -275,7 +307,7 @@ def run_ray(
         return 0
     # Fit each outcome model once here, so the workers read it from the cache.
     for family in sorted(
-        {j[2] for j in todo if j[0] == "simulate" or j[0].startswith("capped-")}
+        {j[2] for j in todo if j[0] in ("simulate", *REMEDIES) or j[0].startswith("capped-")}
     ):
         _world(family)
     ray.init(ignore_reinit_error=True, include_dashboard=False)

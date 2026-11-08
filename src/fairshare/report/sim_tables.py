@@ -40,7 +40,9 @@ def load_runs(root: Path) -> dict[tuple[str, str, str], dict[str, Any]]:
     for path in sorted(folder.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         first = data["runs"][0]
-        if "cap" in first:
+        if "remedy" in first:
+            kind, env = first["remedy"], first["family"]
+        elif "cap" in first:
             kind, env = f"capped-{first['cap']}", first["family"]
         elif "family" in first:
             kind, env = "simulate", first["family"]

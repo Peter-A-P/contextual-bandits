@@ -99,6 +99,17 @@ Running regret per member uses the simulator's known expected rewards; the cap t
 on the simulator only, and the README says that a deployed cap would need an estimate of
 regret, which is listed as deferred.
 
+Amended 2026-11-08, after the capped runs: the cap failed. Under linear Thompson sampling it
+raised the rural burden ratio (1.16 to about 1.27), cost 41 to 118 visits over 200k rounds,
+and roughly doubled the rural customers' late regret; under LinUCB it was inert, since
+LinUCB's decision is already its mode (docs/policies.md). The burden comes from learning the
+smallest segment too little, so two remedies that give it more information are run for
+linear Thompson sampling instead, under both outcome models on the reporting seeds: one
+model per zip code type (no regret signal needed, so deployable as is), and a uniform floor
+of 5% or 20% mixed into a segment's distribution while it carries more than its fair share.
+The floors and the trigger were set before the runs and not tuned. The same three numbers
+come out of each: the burden ratios, the paired cost, and the final policy quality.
+
 ### 2.4 Estimator error is measured against truth, and the settings are sealed first
 
 OBD is the rare dataset where off-policy evaluation can be checked: each campaign ran both

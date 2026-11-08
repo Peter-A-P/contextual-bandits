@@ -120,3 +120,21 @@ could:
 A wrapper that changes only whether a segment may explore cannot help a policy that explores
 by optimism, and hurts one that explores by sampling when the burden comes from too little
 knowledge. Any remedy has to give the burdened segment more information, not less.
+
+### The remedies run instead
+
+`fairshare.policies.remedies` holds two, run for linear Thompson sampling on the reporting
+seeds under both outcome models with the swept `v`, not retuned:
+
+- `BySegment`: one independent copy of the policy per zip code type, each seeded from the
+  run's seed and its segment (`segment_seed`) and learning only from its own customers. It
+  needs no regret signal, so unlike the cap it could be deployed as it is. On the two-segment
+  toy it lowers both the small segment's burden and total regret.
+- `Floor`: one model, and while a segment carries more than its fair share (trigger 1.0,
+  after 1,000 rounds of warm-up) its distribution is mixed with uniform at a share of 5% or
+  20%: `(1 - epsilon) * inner + epsilon / 3`. Every action then has propensity at least
+  `epsilon / 3`, and the stated distribution is the one drawn from. It reads the simulator's
+  regret, as the cap does.
+
+Both floors and the trigger were chosen before the runs, not swept.
+
