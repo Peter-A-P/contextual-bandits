@@ -1,0 +1,25 @@
+# Each policy's exploration parameters (fairshare.policies.registry).
+#
+# tuned: false means these are untuned starting values, chosen before any run and not from
+# any result. The sweep (PLAN.md section 2.7) replaces them with values chosen on the tuning
+# seeds only, sets tuned: true and records the sweep's run id. Nothing run with tuned: false
+# is reported.
+tuned: false
+sweep: null
+policies:
+  uniform: {}
+  fixed-test:
+    # Sized by sample_size_per_arm for Hillstrom's two best arms' observed visit rates,
+    # 0.18276 and 0.15140 (manifests/hillstrom.json), at alpha 0.05 and 80% power.
+    n_per_arm: 2221
+  epsilon-greedy:
+    epsilon: 0.05
+  thompson: {}
+  linear-thompson:
+    v: 0.1
+  linucb:
+    alpha: 0.1
+  neural-linear:
+    v: 0.1
+  vowpal-wabbit:
+    explore: "--epsilon 0.05"

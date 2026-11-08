@@ -147,3 +147,26 @@ def test_vowpal_wabbit_learns_a_best_action_that_depends_on_the_context():
         policy.update(x, d.action, float(rng.random() < (0.8 if d.action == best else 0.2)))
         hits.append(d.action == best)
     assert np.mean(hits[-1000:]) > 0.8
+
+
+def test_the_registry_builds_every_policy_from_the_committed_file():
+    from fairshare.policies.registry import BUILDERS, load_config, make
+
+    config = load_config()
+    assert config["tuned"] in (True, False)
+    for name in BUILDERS:
+        policy = make(name, K, D, seed=0)
+        assert isinstance(policy, Policy)
+        assert policy.act(np.zeros(D)).probabilities.sum() == pytest.approx(1.0)
+
+
+def test_the_fixed_test_in_the_file_is_sized_from_hillstroms_two_best_arms():
+    import json
+
+    from fairshare.data.registry import repo_root
+    from fairshare.policies.registry import load_config
+
+    rates = json.loads((repo_root() / "manifests" / "hillstrom.json").read_text())
+    visit = sorted(rates["visit_rate_per_arm"].values(), reverse=True)
+    expected = sample_size_per_arm(visit[0], visit[1])
+    assert load_config()["policies"]["fixed-test"]["n_per_arm"] == expected
