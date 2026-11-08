@@ -22,7 +22,7 @@ is known here and only here (docs/simulator.md).
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 import numpy as np
 from itx.estimators.lightgbm_base import DEFAULT_CONFIG, OutcomeLearner
@@ -30,6 +30,9 @@ from itx.estimators.lightgbm_base import DEFAULT_CONFIG, OutcomeLearner
 from fairshare.data.hillstrom import ARMS, CATEGORICAL, NUMERIC, Hillstrom
 from fairshare.ope.feedback import Float, Int
 from fairshare.policies.base import Policy
+
+if TYPE_CHECKING:
+    from fairshare.env.schedule import Shifts
 
 #: 01's settings with fewer, smaller, slower trees; chosen on held-out calibration alone.
 LIGHTGBM = DEFAULT_CONFIG.with_(
@@ -175,35 +178,45 @@ class Simulator:
         self.features = features
         self.mu = mu
 
-    def run(self, policy: Policy, n_rounds: int, seed: int) -> Run:
-        """Run ``policy`` for ``n_rounds``; the customers and visits come from ``seed``."""
+    def run(
+        self, policy: Policy, n_rounds: int, seed: int, shifts: Shifts | None = None
+    ) -> Run:
+        """Run ``policy`` for ``n_rounds``; the customers and visits come from ``seed``.
+
+        With ``shifts`` (``fairshare.env.schedule``), each round's rates are the schedule's at
+        that round; the customers and the luck are the same as without, so a shifted run and
+        a stationary one on the same seed are paired.
+        """
         rng = np.random.default_rng(seed)
         rows = rng.integers(0, self.mu.shape[0], size=n_rounds)
         # One uniform per round decides the visit, so two policies run on the same seed meet
         # the same customers and the same luck, and their difference is paired.
         luck = rng.random(n_rounds)
+        m = self.mu[rows]
+        if shifts is not None:
+            m = shifts.at(np.arange(n_rounds), m, rows)
         # A capped policy is told each round's regret, which only the simulator knows.
         observe = getattr(policy, "observe_regret", None)
-        best = self.mu.max(axis=1)
+        best = m.max(axis=1)
         actions = np.empty(n_rounds, dtype=np.int64)
         props = np.empty(n_rounds)
         rewards = np.empty(n_rounds)
         for t in range(n_rounds):
             x = self.features[rows[t]]
             d = policy.act(x)
-            r = float(luck[t] < self.mu[rows[t], d.action])
+            r = float(luck[t] < m[t, d.action])
             policy.update(x, d.action, r)
             if observe is not None:
-                observe(x, float(best[rows[t]] - self.mu[rows[t], d.action]))
+                observe(x, float(best[t] - m[t, d.action]))
             actions[t], props[t], rewards[t] = d.action, d.propensity, r
-        expected = self.mu[rows, actions]
+        expected = m[np.arange(n_rounds), actions]
         return Run(
             rows=rows,
             actions=actions,
             propensities=props,
             rewards=rewards,
             expected=expected,
-            regret=self.mu[rows].max(axis=1) - expected,
+            regret=best - expected,
         )
 
 
