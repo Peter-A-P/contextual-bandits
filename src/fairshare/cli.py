@@ -114,6 +114,7 @@ def sweep_run(
     policies: list[str] = typer.Argument(None, help="Policies; every policy if omitted."),  # noqa: B008
     smoke: bool = typer.Option(False, help="Two tuning seeds at short horizons; staged only."),
     staging: str = typer.Option("~/fairshare-data/runs", help="Where finished jobs are kept."),
+    obd_seeds: int = typer.Option(20, help="Seeds for replay on OBD's All uniform log."),
 ) -> None:
     """Every policy on the simulator (both models) and in Hillstrom replay, as Ray tasks."""
     from pathlib import Path
@@ -130,7 +131,9 @@ def sweep_run(
     check_seeds(seeds, smoke=smoke)
     horizons = (500, 2_000) if smoke else tuple(sorted({*HORIZONS, RANKING_HORIZON}))
     where = Path(staging).expanduser() / ("smoke" if smoke else "reporting")
-    ran = run_ray(jobs_for(chosen, FAMILIES, seeds), where, horizons=horizons)
+    n_obd = 0 if smoke else obd_seeds
+    jobs = jobs_for(chosen, FAMILIES, seeds, obd_seeds=n_obd)
+    ran = run_ray(jobs, where, horizons=horizons)
     typer.echo(f"{ran} jobs run; staged in {where}")
     if not smoke:
         for path in collect(where, repo_root() / "results" / "runs"):

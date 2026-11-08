@@ -123,6 +123,13 @@ rate over a comparable number of rounds, under each outcome model.
 <!-- replay-table:start -->
 <!-- replay-table:end -->
 
+**And on real recommendation logs?** Replay on the Open Bandit Dataset's All campaign uniform
+log (80 items, about one row in 80 kept), with the parameters tuned on the Hillstrom
+simulator, which were not chosen for this data.
+
+<!-- obd-replay-table:start -->
+<!-- obd-replay-table:end -->
+
 The crossover with a fixed A/B test, per policy, follows in week 3.
 
 **Who pays for the learning?** Each segment's share of regret over its share of customers (1.0

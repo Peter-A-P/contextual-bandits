@@ -138,7 +138,12 @@ def write_readme(root: Path | None = None) -> list[str]:
             chart.parent.mkdir(parents=True, exist_ok=True)
             chart.write_text(lift_chart(results), encoding="utf-8", newline="\n")
             written += ["choice-table", "separation-table", CHART_PATH]
-    from fairshare.report.sim_tables import load_runs, regret_table, replay_table
+    from fairshare.report.sim_tables import (
+        load_runs,
+        obd_replay_table,
+        regret_table,
+        replay_table,
+    )
 
     runs = load_runs(base)
     if any(k[0] == "simulate" for k in runs):
@@ -147,6 +152,9 @@ def write_readme(root: Path | None = None) -> list[str]:
     if any(k[0] == "replay" for k in runs):
         text = replace_between(text, "replay-table", replay_table(runs))
         written.append("replay-table")
+    if any(k[0] == "replay-obd" for k in runs):
+        text = replace_between(text, "obd-replay-table", obd_replay_table(runs))
+        written.append("obd-replay-table")
     readme.write_text(text, encoding="utf-8", newline="\n")
     return written
 

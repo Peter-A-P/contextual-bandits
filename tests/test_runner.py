@@ -60,3 +60,31 @@ def test_staged_jobs_are_skipped_and_collected_in_seed_order(tmp_path):
     (written,) = runner.collect(tmp_path / "stage", tmp_path / "out")
     assert written.name == "simulate-uniform-logistic.json"
     assert [r["seed"] for r in json.loads(written.read_text())["runs"]] == [2, 10]
+
+
+def test_obd_replay_runs_on_the_first_seeds_only():
+    jobs = runner.jobs_for(["uniform"], ["logistic"], [5, 6, 7], obd_seeds=2)
+    assert [j for j in jobs if j[0] == "replay-obd"] == [
+        ("replay-obd", "uniform", "all", 5),
+        ("replay-obd", "uniform", "all", 6),
+    ]
+
+
+def test_obd_features_are_one_hot_user_features_and_slot():
+    import numpy as np
+    import polars as pl
+
+    from fairshare.env.obd_replay import features
+
+    log = pl.DataFrame(
+        {
+            "user_feature_0": ["a", "b", "a"],
+            "user_feature_1": ["x", "x", "y"],
+            "user_feature_2": ["p", "q", "r"],
+            "user_feature_3": ["m", "m", "m"],
+            "position": [1, 2, 3],
+        }
+    )
+    x = features(log)
+    assert x.shape == (3, 2 + 2 + 3 + 1 + 3)
+    assert np.allclose(x.mean(axis=0), 0.0)

@@ -40,8 +40,12 @@ def load_runs(root: Path) -> dict[tuple[str, str, str], dict[str, Any]]:
     for path in sorted(folder.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         first = data["runs"][0]
-        kind = "simulate" if "family" in first else "replay"
-        env = first.get("family", "hillstrom")
+        if "family" in first:
+            kind, env = "simulate", first["family"]
+        elif "campaign" in first:
+            kind, env = "replay-obd", first["campaign"]
+        else:
+            kind, env = "replay", "hillstrom"
         out[(kind, first["policy"], env)] = data
     return out
 
@@ -124,3 +128,23 @@ def replay_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
         "same 64,000 customers, so it is conditional on those customers."
     )
     return "\n".join(lines + notes)
+
+
+def obd_replay_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
+    """Replay click rate on the Open Bandit Dataset's All campaign, uniform log."""
+    lines = [
+        "| Policy | Replay click rate, OBD All (95% CI) | Rounds kept | Seeds |",
+        "|---|---|---|---|",
+    ]
+    for policy, label in POLICY_LABEL.items():
+        data = runs.get(("replay-obd", policy, "all"))
+        if data is None:
+            continue
+        value = over_seeds({int(r["seed"]): float(r["value"]) for r in data["runs"]})
+        kept = float(np.mean([r["kept"] for r in data["runs"]]))
+        low, high = value["ci"]
+        lines.append(
+            f"| {label} | {100 * value['mean']:.3f}% ({100 * low:.3f}% to {100 * high:.3f}%) "
+            f"| {kept:,.0f} | {value['n_seeds']} |"
+        )
+    return "\n".join(lines) if len(lines) > 2 else ""

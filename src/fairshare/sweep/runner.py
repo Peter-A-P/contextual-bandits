@@ -182,16 +182,29 @@ def _run_job(job: tuple[str, str, str, int], horizons: tuple[int, ...]) -> dict[
     kind, policy, family, seed = job
     if kind == "simulate":
         return simulate(policy, family, seed, horizons=horizons)  # type: ignore[arg-type]
+    if kind == "replay-obd":
+        from fairshare.env.obd_replay import replay_obd
+
+        return replay_obd(policy, seed, campaign=family)  # type: ignore[arg-type]
     return replay_hillstrom(policy, seed)
 
 
 def jobs_for(
-    policies: Sequence[str], families: Sequence[Family], seeds: Sequence[int]
+    policies: Sequence[str],
+    families: Sequence[Family],
+    seeds: Sequence[int],
+    *,
+    obd_seeds: int = 0,
 ) -> list[tuple[str, str, str, int]]:
-    """Every simulator job and every Hillstrom replay job for these policies and seeds."""
+    """Every simulator and Hillstrom replay job, and OBD replay on the first ``obd_seeds``.
+
+    OBD replay on the All campaign's 1.37 million uniform rows costs about a hundred times a
+    Hillstrom replay, so it runs on fewer seeds, which its table says.
+    """
     sim = [("simulate", p, f, s) for p in policies for f in families for s in seeds]
     rep = [("replay", p, "hillstrom", s) for p in policies for s in seeds]
-    return sim + rep
+    obd = [("replay-obd", p, "all", s) for p in policies for s in seeds[:obd_seeds]]
+    return sim + rep + obd
 
 
 def run_ray(
