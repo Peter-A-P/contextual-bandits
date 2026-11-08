@@ -2,7 +2,8 @@ name: CI
 
 # One job for now: is the code correct and typed? Synthetic data only, so it never fetches
 # a dataset. Jobs that need real data arrive with the weeks that need them (PLAN.md section 6).
-# The extras (torch, Vowpal Wabbit, Ray, FastAPI) are installed only once code imports them.
+# The extras are installed once code imports them: policies (torch from the CPU index, Vowpal
+# Wabbit) now; Ray and FastAPI when they arrive.
 
 on:
   push:
@@ -31,7 +32,7 @@ jobs:
           cache-dependency-glob: uv.lock
 
       - name: Install Python 3.13 and the project
-        run: uv sync --all-groups
+        run: uv sync --all-groups --extra policies
 
       - name: ruff (lint)
         run: uv run ruff check .

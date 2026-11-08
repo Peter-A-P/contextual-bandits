@@ -111,3 +111,13 @@ addopts = "-q --strict-markers"
 markers = [
   "slow: needs a real dataset download; skipped unless --run-slow",
 ]
+
+# torch from the CPU wheel index: the policies run on CPU only (PLAN.md section 2.2), and the
+# default Linux wheels pull in gigabytes of CUDA libraries that would never be used.
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
