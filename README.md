@@ -113,16 +113,17 @@ of estimator is not where most of the error is; the replication of the target po
 **Does learning while sending beat a fixed split?** Hillstrom semi-synthetic simulator, 200
 seeds, under two outcome models; replay on Hillstrom's real randomised arms beside it.
 
-| Policy | Regret at 10k rounds | at 50k | at 200k | Replay reward on real arms | Crossover with a fixed A/B test (rounds) |
-|---|---|---|---|---|---|
-| Uniform random | | | | | |
-| Fixed A/B test, then commit | | | | | |
-| Epsilon-greedy | | | | | |
-| Thompson sampling | | | | | |
-| Linear Thompson sampling | | | | | |
-| LinUCB | | | | | |
-| Neural-linear Thompson | | | | | |
-| Vowpal Wabbit contextual bandit | | | | | |
+<!-- regret-table:start -->
+<!-- regret-table:end -->
+
+**Does the simulator rank the policies as real responses do?** Replay on Hillstrom's
+randomised arms (rejection sampling, about a third of rows kept) beside the simulator's visit
+rate over a comparable number of rounds, under each outcome model.
+
+<!-- replay-table:start -->
+<!-- replay-table:end -->
+
+The crossover with a fixed A/B test, per policy, follows in week 3.
 
 **Who pays for the learning?** Each segment's share of regret over its share of customers (1.0
 is its fair share), uncapped and under a per-segment cap, with what the cap costs. The segments

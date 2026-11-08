@@ -1,5 +1,7 @@
 """The report replaces only what sits between its markers, and refuses mixed seals."""
 
+from pathlib import Path
+
 import pytest
 
 from fairshare.report.tables import ope_table, replace_between
@@ -98,3 +100,46 @@ def test_the_chart_axis_covers_every_interval():
     assert ticks[0] == 0.0
     assert ticks[-1] >= 0.471
     assert _ticks(-0.02, 0.3)[0] < -0.02
+
+
+def _runs(tmp_path: Path) -> Path:
+    import json
+
+    folder = tmp_path / "results" / "runs"
+    folder.mkdir(parents=True)
+    quality = {"uniform": 0.10, "thompson": 0.15, "linucb": 0.13}
+    for policy, q in quality.items():
+        for family in ("lightgbm", "logistic"):
+            runs = [
+                {
+                    "policy": policy,
+                    "family": family,
+                    "seed": s,
+                    "regret": {"10000": 100.0 - 500 * q + s, "50000": 1.0, "200000": 2.0},
+                    "reward": {"20000": 20_000 * q},
+                }
+                for s in range(5)
+            ]
+            text = json.dumps({"runs": runs})
+            (folder / f"simulate-{policy}-{family}.json").write_text(text)
+        rep = [{"policy": policy, "seed": s, "value": q, "kept": 21_000} for s in range(5)]
+        (folder / f"replay-{policy}-hillstrom.json").write_text(json.dumps({"runs": rep}))
+    return tmp_path
+
+
+def test_the_regret_table_has_a_row_per_policy_and_model(tmp_path):
+    from fairshare.report.sim_tables import load_runs, regret_table
+
+    table = regret_table(load_runs(_runs(tmp_path)))
+    rows = [line for line in table.splitlines() if line.startswith("| ") and "---" not in line]
+    assert len(rows) == 1 + 3 * 2
+    assert "| Thompson sampling | LightGBM | 27 (" in table
+    assert "5 reporting seeds" in table
+
+
+def test_matching_rankings_give_a_rank_correlation_of_one(tmp_path):
+    from fairshare.report.sim_tables import load_runs, replay_table
+
+    table = replay_table(load_runs(_runs(tmp_path)))
+    assert "Spearman rank correlation with the replay +1.00 over 3 policies" in table
+    assert "best in replay Thompson sampling, best in the simulator Thompson sampling" in table

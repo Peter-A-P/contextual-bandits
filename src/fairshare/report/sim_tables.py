@@ -1,0 +1,126 @@
+"""The regret and replay tables, and the check of the simulator's ranking against the replay's.
+
+Read from ``results/runs`` (``fairshare sweep run``), never typed in. Every number is a mean
+over the reporting seeds with a percentile bootstrap interval over seeds. The replay's seeds
+are row orders and the policy's own randomness on the same 64,000 customers, so its interval
+is conditional on those customers, which the table says.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from scipy.stats import spearmanr
+
+from fairshare.env.simulator import FAMILIES
+from fairshare.eval.regret import HORIZONS, RANKING_HORIZON, over_seeds
+
+POLICY_LABEL = {
+    "uniform": "Uniform random",
+    "fixed-test": "Fixed A/B test, then commit",
+    "epsilon-greedy": "Epsilon-greedy",
+    "thompson": "Thompson sampling",
+    "linear-thompson": "Linear Thompson sampling",
+    "linucb": "LinUCB",
+    "neural-linear": "Neural-linear Thompson",
+    "vowpal-wabbit": "Vowpal Wabbit contextual bandit",
+}
+FAMILY_LABEL = {"lightgbm": "LightGBM", "logistic": "logistic"}
+
+
+def load_runs(root: Path) -> dict[tuple[str, str, str], dict[str, Any]]:
+    """Every collected results file, keyed by (kind, policy, environment)."""
+    out: dict[tuple[str, str, str], dict[str, Any]] = {}
+    folder = root / "results" / "runs"
+    if not folder.exists():
+        return out
+    for path in sorted(folder.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        first = data["runs"][0]
+        kind = "simulate" if "family" in first else "replay"
+        env = first.get("family", "hillstrom")
+        out[(kind, first["policy"], env)] = data
+    return out
+
+
+def _per_seed(runs: list[dict[str, Any]], field: str, key: str) -> dict[int, float]:
+    return {int(r["seed"]): float(r[field][key]) for r in runs}
+
+
+def _fmt(summary: dict[str, Any], digits: int = 0) -> str:
+    low, high = summary["ci"]
+    return f"{summary['mean']:,.{digits}f} ({low:,.{digits}f} to {high:,.{digits}f})"
+
+
+def regret_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
+    """Cumulative regret (expected visits lost to the best email) per policy and model."""
+    head = " | ".join(f"Regret at {h // 1000}k rounds (95% CI)" for h in HORIZONS)
+    lines = [f"| Policy | Outcome model | {head} |", "|---|---|" + "---|" * len(HORIZONS)]
+    seeds = None
+    for policy, label in POLICY_LABEL.items():
+        for family in FAMILIES:
+            data = runs.get(("simulate", policy, family))
+            if data is None:
+                continue
+            n = len(data["runs"])
+            seeds = n if seeds is None else seeds
+            cells = [
+                _fmt(over_seeds(_per_seed(data["runs"], "regret", str(h)))) for h in HORIZONS
+            ]
+            lines.append(f"| {label} | {FAMILY_LABEL[family]} | " + " | ".join(cells) + " |")
+    if seeds is not None:
+        lines += ["", f"{seeds} reporting seeds per row; regret is in expected visits."]
+    return "\n".join(lines)
+
+
+def replay_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
+    """Replay visit rate on real responses beside the simulator's, and the two rankings."""
+    rows = []
+    for policy, label in POLICY_LABEL.items():
+        rep = runs.get(("replay", policy, "hillstrom"))
+        if rep is None:
+            continue
+        value = over_seeds({int(r["seed"]): float(r["value"]) for r in rep["runs"]})
+        kept = float(np.mean([r["kept"] for r in rep["runs"]]))
+        sims = {}
+        for family in FAMILIES:
+            data = runs.get(("simulate", policy, family))
+            if data is not None:
+                per = _per_seed(data["runs"], "reward", str(RANKING_HORIZON))
+                sims[family] = over_seeds({s: v / RANKING_HORIZON for s, v in per.items()})
+        rows.append((policy, label, value, kept, sims))
+    if not rows:
+        return ""
+    head = " | ".join(
+        f"Simulator, {FAMILY_LABEL[f]}, first {RANKING_HORIZON // 1000}k rounds (95% CI)"
+        for f in FAMILIES
+    )
+    lines = [
+        f"| Policy | Replay visit rate on real responses (95% CI) | Rounds kept | {head} |",
+        "|---|---|---|" + "---|" * len(FAMILIES),
+    ]
+    for _, label, value, kept, sims in rows:
+        cells = [_fmt(sims[f], 4) if f in sims else "" for f in FAMILIES]
+        start = f"| {label} | {_fmt(value, 4)} | {kept:,.0f} | "
+        lines.append(start + " | ".join(cells) + " |")
+    replay_order = [r[2]["mean"] for r in rows]
+    notes = [""]
+    for family in FAMILIES:
+        if all(family in r[4] for r in rows):
+            sim_order = [r[4][family]["mean"] for r in rows]
+            rho = float(spearmanr(replay_order, sim_order).statistic)
+            best_rep = rows[int(np.argmax(replay_order))][1]
+            best_sim = rows[int(np.argmax(sim_order))][1]
+            notes.append(
+                f"- {FAMILY_LABEL[family]}: Spearman rank correlation with the replay "
+                f"{rho:+.2f} over {len(rows)} policies; best in replay {best_rep}, best in "
+                f"the simulator {best_sim}."
+            )
+    notes.append(
+        "- The replay's interval is over row orders and the policy's own randomness on the "
+        "same 64,000 customers, so it is conditional on those customers."
+    )
+    return "\n".join(lines + notes)

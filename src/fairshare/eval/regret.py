@@ -18,6 +18,9 @@ from fairshare.ope.feedback import Float
 
 #: The three horizons PLAN.md section 1 reports.
 HORIZONS: tuple[int, ...] = (10_000, 50_000, 200_000)
+#: The horizon the simulator's ranking is compared with the replay's at: Hillstrom replay
+#: keeps about a third of 64,000 rows, about 21,000 rounds.
+RANKING_HORIZON = 20_000
 
 
 class MismatchedSeedsError(ValueError):

@@ -120,7 +120,7 @@ def sweep_run(
 
     from fairshare.data.registry import repo_root
     from fairshare.env.simulator import FAMILIES
-    from fairshare.eval.regret import HORIZONS
+    from fairshare.eval.regret import HORIZONS, RANKING_HORIZON
     from fairshare.eval.seeds import REPORTING_SEEDS, TUNING_SEEDS
     from fairshare.policies.registry import BUILDERS
     from fairshare.sweep.runner import check_seeds, collect, jobs_for, run_ray
@@ -128,7 +128,7 @@ def sweep_run(
     chosen = policies or list(BUILDERS)
     seeds = TUNING_SEEDS[:2] if smoke else REPORTING_SEEDS
     check_seeds(seeds, smoke=smoke)
-    horizons = (500, 2_000) if smoke else HORIZONS
+    horizons = (500, 2_000) if smoke else tuple(sorted({*HORIZONS, RANKING_HORIZON}))
     where = Path(staging).expanduser() / ("smoke" if smoke else "reporting")
     ran = run_ray(jobs_for(chosen, FAMILIES, seeds), where, horizons=horizons)
     typer.echo(f"{ran} jobs run; staged in {where}")
