@@ -17,7 +17,8 @@ from fairshare.policies.linear import RidgeArms
 MIN_DRAWS = 100
 
 
-def _check_draws(n_draws: int) -> None:
+def check_draws(n_draws: int) -> None:
+    """Refuse fewer posterior draws than a stated propensity needs."""
     if n_draws < MIN_DRAWS:
         msg = f"n_draws must be at least {MIN_DRAWS} to state a propensity, got {n_draws}"
         raise ValueError(msg)
@@ -35,7 +36,7 @@ class BernoulliThompson:
         prior: tuple[float, float] = (1.0, 1.0),
     ) -> None:
         """Beta posteriors over each action's success rate."""
-        _check_draws(n_draws)
+        check_draws(n_draws)
         self.n_actions = n_actions
         self.n_draws = n_draws
         self.alpha = np.full(n_actions, prior[0])
@@ -75,7 +76,7 @@ class LinearThompson:
         ridge: float = 1.0,
     ) -> None:
         """A linear Thompson policy with posterior scale ``v`` (positive)."""
-        _check_draws(n_draws)
+        check_draws(n_draws)
         if v <= 0:
             msg = f"v must be positive, got {v}"
             raise ValueError(msg)

@@ -23,6 +23,14 @@ FACTORIES: dict[str, Callable[[int], Policy]] = {
     "bernoulli-ts": lambda s: BernoulliThompson(K, seed=s),
     "linear-ts": lambda s: LinearThompson(K, D, v=0.5, seed=s),
 }
+try:
+    from fairshare.policies.neural import NeuralLinearThompson
+
+    FACTORIES["neural-linear-ts"] = lambda s: NeuralLinearThompson(
+        K, D, v=0.5, seed=s, first_fit=100, epochs=5
+    )
+except ImportError:  # torch is in the policies extra
+    pass
 LEARNERS = [name for name in FACTORIES if name != "uniform"]
 
 

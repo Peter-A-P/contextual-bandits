@@ -13,7 +13,10 @@ the choice, not an estimate of it. A test draws twenty thousand actions from a s
 distribution and checks the frequencies, and another checks every policy's every decision.
 
 Each policy draws from its own seeded generator; the same seed and the same rewards give
-the same decisions, which a test checks for every policy.
+the same decisions, which a test checks for every policy. That test caught the first
+neural-linear draft taking its initial weights from torch's global generator before seeding
+it; the weights now come from the seed inside `torch.random.fork_rng`, and torch runs on one
+thread.
 
 ## The policies so far
 
@@ -25,6 +28,8 @@ the same decisions, which a test checks for every policy.
 | LinUCB (disjoint) | `linucb.py` | The highest `mean + alpha * sqrt(x^T A^-1 x)` per action (Li, Chu, Langford and Schapire, 2010) | One, or one over the tied actions. Its own log is the least evaluable afterwards: an action it never takes has no support |
 | Bernoulli Thompson sampling | `thompson.py` | Beta posterior per action, context ignored | See below |
 | Linear Thompson sampling | `thompson.py` | Gaussian posterior per action on a ridge model; the score at `x` is normal with mean `x^T A^-1 b` and variance `v^2 x^T A^-1 x`, drawn directly | See below |
+
+| Neural-linear Thompson sampling | `neural.py` | A small network (two hidden layers, 32 and 16 wide) learns a representation; a Bayesian linear head per action on it is sampled as in linear Thompson sampling (Riquelme, Tucker and Snoek, 2018). Retrained on everything seen at rounds that double from 500, after which the head is rebuilt from the whole history in the new representation | As Thompson sampling, below |
 
 The linear policies share `linear.py`: per-action ridge regression with an intercept, the
 inverse of `A` kept and updated by Sherman-Morrison, checked against a direct solve.
@@ -41,7 +46,7 @@ frequency whose standard error is at most about three percentage points (`sqrt(0
 around the textbook policy's. An action that wins none of the draws has probability
 zero on that decision, which off-policy evaluation of a later policy has to respect.
 
-Still to come in week 2: neural-linear Thompson sampling and Vowpal Wabbit's `--cb_explore_adf`.
+Still to come in week 2: Vowpal Wabbit's `--cb_explore_adf`.
 
 ## Replay on real responses
 
