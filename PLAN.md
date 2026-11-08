@@ -354,9 +354,9 @@ posterior has narrowed. Whichever produces the clearest evidence becomes `docs/r
 
 ## 11. Definition of done
 
-- [ ] OBD (three campaigns, both policies) and three-arm Hillstrom fetched by loaders with checksums, counts checked, licences quoted in `docs/data.md`, the 2026-11-07 checks recorded
-- [ ] The closed-form estimator test passing; seven estimators; the seal committed before the truth was read, its hash in the README
-- [ ] The estimator-error table per campaign with intervals, and the cost-of-choice chart
+- [x] OBD (three campaigns, both policies) and three-arm Hillstrom fetched by loaders with checksums, counts checked, licences quoted in `docs/data.md`, the 2026-11-07 checks recorded
+- [x] The closed-form estimator test passing; seven estimators; the seal committed before the truth was read, its hash in the README
+- [x] The estimator-error table per campaign with intervals, and the cost-of-choice chart
 - [ ] Every policy behind one interface, every decision with its propensity, the propensity test passing
 - [ ] Regret at three horizons on the simulator under both outcome models, 200 seeds, intervals; replay reward on Hillstrom and on OBD's uniform logs; the simulator-against-replay ranking check
 - [ ] The crossover against a fixed A/B test sized for power, per policy, with intervals
