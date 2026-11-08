@@ -82,3 +82,31 @@ def test_each_family_is_calibrated_on_held_out_hillstrom(family: str):
         assert arm["predicted"] == pytest.approx(arm["observed"], abs=0.01)
         assert arm["brier"] < arm["brier_base_rate"]
         assert arm["ece"] < 0.02
+
+
+def test_a_capped_policy_keeps_every_segment_near_its_fair_share():
+    from fairshare.policies.capped import Capped
+    from fairshare.policies.thompson import LinearThompson
+
+    # Two segments, 20% and 80% of customers, with opposite best arms: an uncapped learner
+    # explores the small segment's arm less and lets it carry more than its share.
+    rng = np.random.default_rng(0)
+    n = 5_000
+    small = rng.random(n) < 0.2
+    mu = np.where(small[:, None], [0.30, 0.10, 0.05], [0.10, 0.30, 0.05])
+    x = small[:, None].astype(np.float64)
+    sim = Simulator(x, mu)
+
+    def segment_of(context: Float) -> int:
+        return int(context[0] > 0.5)
+
+    uncapped = Capped(LinearThompson(3, 1, v=1.0, seed=1), segment_of, 2, cap=1e9, seed=1)
+    capped = Capped(LinearThompson(3, 1, v=1.0, seed=1), segment_of, 2, cap=1.0, seed=1)
+    sim.run(uncapped, 20_000, seed=3)
+    sim.run(capped, 20_000, seed=3)
+    worst_uncapped = max(uncapped.ratio(0), uncapped.ratio(1))
+    worst_capped = max(capped.ratio(0), capped.ratio(1))
+    assert worst_uncapped > 2.0
+    assert capped.held > 0
+    assert worst_capped < worst_uncapped
+    assert worst_capped < 1.15

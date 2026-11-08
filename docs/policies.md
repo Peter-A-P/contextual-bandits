@@ -84,3 +84,18 @@ Uniform random has no parameter, the fixed test is sized by formula, and Bernoul
 sampling has a fixed Beta(1, 1) prior, so none of the three is swept. The best values go into
 `configs/policies.yaml` with `tuned: true` and the sweep's name, and every trial into
 `results/sweep.json`. The runner refuses reporting seeds until the file says `tuned: true`.
+
+## The cap on a segment's burden
+
+`fairshare.policies.capped.Capped` wraps any policy. It keeps each customer segment's running
+rounds and regret; when a customer's segment is carrying more than `cap` times its fair share
+of the regret so far (its burden ratio), it plays the mode of the inner policy's stated
+distribution instead of letting it explore, with propensity one (or one over the ties), and
+the inner policy still learns from the round. It applies after 1,000 rounds, before which the
+ratios are noise. Only the simulator knows each round's regret, so it reports it to the
+wrapper (`observe_regret`); a deployed cap would need an estimate, which is deferred.
+
+The toy test: two segments of 20% and 80% with opposite best emails. Uncapped, linear Thompson
+sampling leaves the small segment carrying 2.3 times its share over 20,000 rounds; at a cap of
+1.5 it carries 1.50, and at 1.0 it carries 1.00. On the toy the cap also lowers total regret,
+which is a property of the toy, not a claim.

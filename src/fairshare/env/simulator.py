@@ -182,6 +182,9 @@ class Simulator:
         # One uniform per round decides the visit, so two policies run on the same seed meet
         # the same customers and the same luck, and their difference is paired.
         luck = rng.random(n_rounds)
+        # A capped policy is told each round's regret, which only the simulator knows.
+        observe = getattr(policy, "observe_regret", None)
+        best = self.mu.max(axis=1)
         actions = np.empty(n_rounds, dtype=np.int64)
         props = np.empty(n_rounds)
         rewards = np.empty(n_rounds)
@@ -190,6 +193,8 @@ class Simulator:
             d = policy.act(x)
             r = float(luck[t] < self.mu[rows[t], d.action])
             policy.update(x, d.action, r)
+            if observe is not None:
+                observe(x, float(best[rows[t]] - self.mu[rows[t], d.action]))
             actions[t], props[t], rewards[t] = d.action, d.propensity, r
         expected = self.mu[rows, actions]
         return Run(
