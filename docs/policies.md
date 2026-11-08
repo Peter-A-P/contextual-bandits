@@ -31,6 +31,8 @@ thread.
 
 | Neural-linear Thompson sampling | `neural.py` | A small network (two hidden layers, 32 and 16 wide) learns a representation; a Bayesian linear head per action on it is sampled as in linear Thompson sampling (Riquelme, Tucker and Snoek, 2018). Retrained on everything seen at rounds that double from 500, after which the head is rebuilt from the whole history in the new representation | As Thompson sampling, below |
 
+| Vowpal Wabbit | `vw.py` | `--cb_explore_adf -q sa` with epsilon 0.05 by default: a shared line of context features, one line per action, context crossed with action. The industrial baseline; reported runs call it in a Linux container | VW's probability mass function, renormalised in double precision and drawn from by `base.draw` |
+
 The linear policies share `linear.py`: per-action ridge regression with an intercept, the
 inverse of `A` kept and updated by Sherman-Morrison, checked against a direct solve.
 
@@ -46,7 +48,9 @@ frequency whose standard error is at most about three percentage points (`sqrt(0
 around the textbook policy's. An action that wins none of the draws has probability
 zero on that decision, which off-policy evaluation of a later policy has to respect.
 
-Still to come in week 2: Vowpal Wabbit's `--cb_explore_adf`.
+Vowpal Wabbit needs `-q sa`: without the cross, its only action feature is the action's
+name, so it can learn one best action for everyone but nothing contextual. A test checks
+that it learns a best action that flips with the sign of the context.
 
 ## Replay on real responses
 

@@ -31,6 +31,12 @@ try:
     )
 except ImportError:  # torch is in the policies extra
     pass
+try:
+    from fairshare.policies.vw import VowpalWabbit
+
+    FACTORIES["vowpal-wabbit"] = lambda s: VowpalWabbit(K, D, seed=s)
+except ImportError:  # Vowpal Wabbit is in the policies extra
+    pass
 LEARNERS = [name for name in FACTORIES if name != "uniform"]
 
 
@@ -127,3 +133,17 @@ def test_the_fixed_test_explores_uniformly_then_commits_to_the_best_observed_arm
     assert all(d.propensity == pytest.approx(1 / K) for d in decisions[:600])
     assert policy.committed == 2
     assert all(d.action == 2 and d.propensity == 1.0 for d in decisions[601:])
+
+
+def test_vowpal_wabbit_learns_a_best_action_that_depends_on_the_context():
+    vw = pytest.importorskip("fairshare.policies.vw")
+    policy = vw.VowpalWabbit(2, 1, seed=0)
+    rng = np.random.default_rng(0)
+    hits = []
+    for _ in range(4000):
+        x = rng.normal(size=1)
+        d = policy.act(x)
+        best = int(x[0] > 0)
+        policy.update(x, d.action, float(rng.random() < (0.8 if d.action == best else 0.2)))
+        hits.append(d.action == best)
+    assert np.mean(hits[-1000:]) > 0.8
