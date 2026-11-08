@@ -36,6 +36,9 @@ from fairshare.eval.regret import HORIZONS, cumulative_at
 from fairshare.eval.seeds import REPORTING_SEEDS, check_reporting, check_tuning
 from fairshare.policies.registry import load_config, make
 
+#: Rounds between points of the cumulative expected reward kept for the crossover.
+GRID = 500
+
 
 class UntunedError(RuntimeError):
     """Reporting seeds were asked for while the parameters are untuned."""
@@ -133,6 +136,8 @@ def simulate(
         "reward": {str(h): float(reward[h - 1]) for h in horizons},
         "segments": by_segment,
         "min_propensity": float(run.propensities.min()),
+        # Cumulative expected reward every GRID rounds, for the crossover with the fixed test.
+        "expected_reward_grid": np.cumsum(run.expected)[GRID - 1 :: GRID].round(4).tolist(),
     }
 
 
