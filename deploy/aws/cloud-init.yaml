@@ -7,7 +7,7 @@
 #     for compute; the disk stays until teardown.sh.
 # setup.sh then adds the watchdog (fairshare watchdog: thirty minutes under half a core).
 package_update: true
-packages: [curl, git]
+packages: [curl, git, libgomp1]  # libgomp1: LightGBM's OpenMP runtime
 swap:
   filename: /swapfile
   size: 16G
