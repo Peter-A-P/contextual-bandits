@@ -78,7 +78,7 @@ reporting seed can reach a sweep.
 | Linear Thompson sampling | `v` | 0.005 to 1 | 30 |
 | LinUCB | `alpha` | 0.005 to 2 | 30 |
 | Neural-linear Thompson | `v` | 0.005 to 1 | 16 |
-| Vowpal Wabbit | `--epsilon` | 0.002 to 0.3 | 30 |
+| Vowpal Wabbit | `--epsilon` | 0.0002 to 0.3 (first swept from 0.002; its best sat at that edge) | 30 |
 
 Uniform random has no parameter, the fixed test is sized by formula, and Bernoulli Thompson
 sampling has a fixed Beta(1, 1) prior, so none of the three is swept. The best values go into

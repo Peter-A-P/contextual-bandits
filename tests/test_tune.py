@@ -67,7 +67,7 @@ def test_writing_a_full_sweep_marks_the_config_tuned_and_keeps_the_header(tmp_pa
     assert text.startswith("# Each policy's exploration parameters")
     config = yaml.safe_load(text)
     assert config["tuned"] is True
-    assert config["sweep"] == "sweep-test"
+    assert config["sweep"] == ["sweep-test"]
     assert config["policies"]["linucb"] == {"alpha": 0.005}
     assert config["policies"]["fixed-test"] == {"n_per_arm": 2221}
     assert (tmp_path / "results" / "sweep.json").exists()
@@ -81,3 +81,24 @@ def test_a_partial_sweep_leaves_the_config_untuned(tmp_path: Path):
     )
     config = yaml.safe_load((tmp_path / "configs" / "policies.yaml").read_text())
     assert config["tuned"] is False
+
+
+def test_a_later_partial_sweep_replaces_only_its_own_policies(tmp_path: Path):
+    (tmp_path / "configs").mkdir()
+    shutil.copy(repo_root() / "configs" / "policies.yaml", tmp_path / "configs")
+    full = {
+        "name": "first",
+        "policies": {
+            p: {"params": tune.to_params(p, {k: lo for k, (lo, _) in s.items()})}
+            for p, s in tune.SPACES.items()
+        },
+    }
+    tune.write_sweep(full, root=tmp_path)
+    tune.write_sweep(
+        {"name": "second", "policies": {"linucb": {"params": {"alpha": 0.3}}}}, root=tmp_path
+    )
+    config = yaml.safe_load((tmp_path / "configs" / "policies.yaml").read_text())
+    assert config["tuned"] is True
+    assert config["sweep"] == ["first", "second"]
+    assert config["policies"]["linucb"] == {"alpha": 0.3}
+    assert config["policies"]["linear-thompson"] == {"v": 0.005}

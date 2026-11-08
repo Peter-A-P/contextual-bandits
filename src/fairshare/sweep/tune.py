@@ -36,7 +36,8 @@ SPACES: dict[str, dict[str, tuple[float, float]]] = {
     "linear-thompson": {"v": (0.005, 1.0)},
     "linucb": {"alpha": (0.005, 2.0)},
     "neural-linear": {"v": (0.005, 1.0)},
-    "vowpal-wabbit": {"epsilon": (0.002, 0.3)},
+    # The first sweep's best was at 0.002, the bottom of its range, so the range was widened.
+    "vowpal-wabbit": {"epsilon": (0.0002, 0.3)},
 }
 #: Trials per policy; neural-linear's are about ten times as long, so it gets fewer.
 TRIALS: dict[str, int] = {
@@ -145,18 +146,34 @@ def run_sweep(
 
 
 def write_sweep(result: dict[str, Any], root: Path | None = None) -> None:
-    """Write ``results/sweep.json`` and the tuned parameters into the config file."""
+    """Merge a sweep into ``results/sweep.json`` and the tuned parameters into the config.
+
+    A sweep of some policies replaces those policies' entries and keeps the others, each
+    entry naming the sweep it came from. The config is marked tuned once every swept policy
+    has an entry.
+    """
     base = root if root is not None else repo_root()
     path = base / "results" / "sweep.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
+    merged: dict[str, Any] = {"policies": {}}
+    if path.exists():
+        merged = json.loads(path.read_text(encoding="utf-8"))
+    for policy, entry in result["policies"].items():
+        merged["policies"][policy] = {
+            **entry,
+            "sweep": result["name"],
+            "horizon": result.get("horizon"),
+            "seeds": result.get("seeds"),
+            "families": result.get("families"),
+        }
+    merged = {"policies": merged["policies"]}
+    path.write_text(json.dumps(merged, indent=2) + "\n", encoding="utf-8", newline="\n")
     cfg_file = base / "configs" / "policies.yaml" if root is not None else config_path()
     config = load_config(cfg_file)
-    for policy, entry in result["policies"].items():
+    for policy, entry in merged["policies"].items():
         config["policies"][policy] = entry["params"]
-    swept = set(result["policies"])
-    config["tuned"] = swept >= set(SPACES)
-    config["sweep"] = result["name"]
+    config["tuned"] = set(merged["policies"]) >= set(SPACES)
+    config["sweep"] = sorted({e["sweep"] for e in merged["policies"].values()})
     header = cfg_file.read_text(encoding="utf-8").split("\ntuned:")[0]
     body = yaml.safe_dump(config, sort_keys=False)
     cfg_file.write_text(header + "\n" + body, encoding="utf-8", newline="\n")
