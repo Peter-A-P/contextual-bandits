@@ -36,6 +36,19 @@ from fairshare.eval.regret import HORIZONS, cumulative_at
 from fairshare.eval.seeds import REPORTING_SEEDS, check_reporting, check_tuning
 from fairshare.policies.registry import load_config, make
 
+#: The caps the burden analysis runs (PLAN.md section 2.3).
+CAPS: tuple[float, ...] = (1.5, 1.25, 1.0)
+#: The last 1 / FINAL_SHARE of a run measures the final policy quality per segment.
+FINAL_SHARE = 10
+#: Where the zip code one-hot columns sit in ``policy_features``: after the six numeric ones.
+ZIP_COLUMNS = slice(6, 9)
+
+
+def zip_segment(context: np.ndarray) -> int:
+    """The zip code type of a customer, from the one-hot columns the policy sees."""
+    return int(np.argmax(context[ZIP_COLUMNS]))
+
+
 #: Rounds between points of the cumulative expected reward kept for the crossover.
 GRID = 500
 
@@ -112,13 +125,25 @@ def simulate(
     *,
     horizons: Sequence[int] = HORIZONS,
     params: dict[str, Any] | None = None,
+    cap: float | None = None,
 ) -> dict[str, Any]:
-    """Run one policy for ``max(horizons)`` rounds on one seed; return its summary."""
+    """Run one policy for ``max(horizons)`` rounds on one seed; return its summary.
+
+    With ``cap``, the policy runs inside the per-segment cap over the three zip code types
+    (``fairshare.policies.capped``).
+    """
     sim, segments = _world(family)
     n_features = sim.features.shape[1]
-    run = sim.run(make(policy, 3, n_features, seed, params), max(horizons), seed=seed)
+    policy_obj = make(policy, 3, n_features, seed, params)
+    if cap is not None:
+        from fairshare.policies.capped import Capped
+
+        policy_obj = Capped(policy_obj, zip_segment, 3, cap=cap, seed=seed)
+    n_rounds = max(horizons)
+    run = sim.run(policy_obj, n_rounds, seed=seed)
+    tail = np.arange(n_rounds) >= n_rounds - n_rounds // FINAL_SHARE
     reward = np.cumsum(run.rewards)
-    by_segment = {}
+    by_segment: dict[str, dict[str, Any]] = {}
     for name, member in segments.labels.items():
         hit = member[run.rows]
         by_segment[name] = {
@@ -128,6 +153,11 @@ def simulate(
             }
             for h in horizons
         }
+        # Final policy quality: regret per round over the last tenth of the run.
+        late = hit & tail
+        by_segment[name]["final_regret_rate"] = (
+            float(run.regret[late].mean()) if late.any() else None
+        )
     return {
         "policy": policy,
         "family": family,
@@ -187,6 +217,12 @@ def _run_job(job: tuple[str, str, str, int], horizons: tuple[int, ...]) -> dict[
     kind, policy, family, seed = job
     if kind == "simulate":
         return simulate(policy, family, seed, horizons=horizons)  # type: ignore[arg-type]
+    if kind.startswith("capped-"):
+        cap = float(kind.removeprefix("capped-"))
+        return {
+            **simulate(policy, family, seed, horizons=horizons, cap=cap),  # type: ignore[arg-type]
+            "cap": cap,
+        }
     if kind == "replay-obd":
         from fairshare.env.obd_replay import replay_obd
 
@@ -200,16 +236,25 @@ def jobs_for(
     seeds: Sequence[int],
     *,
     obd_seeds: int = 0,
+    capped_policies: Sequence[str] = (),
 ) -> list[tuple[str, str, str, int]]:
     """Every simulator and Hillstrom replay job, and OBD replay on the first ``obd_seeds``.
 
     OBD replay on the All campaign's 1.37 million uniform rows costs about a hundred times a
-    Hillstrom replay, so it runs on fewer seeds, which its table says.
+    Hillstrom replay, so it runs on fewer seeds, which its table says. ``capped_policies``
+    also run inside the cap at each of ``CAPS``.
     """
     sim = [("simulate", p, f, s) for p in policies for f in families for s in seeds]
     rep = [("replay", p, "hillstrom", s) for p in policies for s in seeds]
     obd = [("replay-obd", p, "all", s) for p in policies for s in seeds[:obd_seeds]]
-    return sim + rep + obd
+    capped = [
+        (f"capped-{c}", p, f, s)
+        for c in CAPS
+        for p in capped_policies
+        for f in families
+        for s in seeds
+    ]
+    return sim + rep + obd + capped
 
 
 def run_ray(

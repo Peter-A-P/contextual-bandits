@@ -88,3 +88,15 @@ def test_obd_features_are_one_hot_user_features_and_slot():
     x = features(log)
     assert x.shape == (3, 2 + 2 + 3 + 1 + 3)
     assert np.allclose(x.mean(axis=0), 0.0)
+
+
+@pytest.mark.slow
+def test_the_cap_reads_the_zip_code_from_the_columns_the_policy_sees():
+    from fairshare.data import hillstrom
+    from fairshare.env.simulator import policy_features
+
+    data = hillstrom.load()
+    x = policy_features(data)
+    names = ("Rural", "Surburban", "Urban")
+    got = [names[runner.zip_segment(row)] for row in x[:2_000]]
+    assert got == list(data.zip_code[:2_000])
