@@ -8,7 +8,8 @@ NAME=fairshare-cpu
 TAG="Key=project,Value=fairshare"
 KEY=${KEY:-$HOME/.ssh/fairshare_cpu}
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-REPO=$(cd "$HERE/../.." && pwd)
+# pwd -W gives C:/... in Git Bash: git.exe cannot read /c/... with path conversion off.
+REPO=$(cd "$HERE/../.." && (pwd -W 2>/dev/null || pwd))
 
 # The instance's id and public address, looked up by tag every time: the address changes
 # whenever the instance stops and starts.
