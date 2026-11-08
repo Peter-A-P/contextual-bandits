@@ -12,6 +12,12 @@ One spot instance named `fairshare-cpu` in ca-central-1, 32 vCPU (c6a.8xlarge, c
 or c7i-flex.8xlarge, whichever is cheapest under the price cap when it launches), Ubuntu
 24.04, a 64 GB gp3 disk. Spot prices read 2026-11-07: US$0.45 to 0.56 an hour.
 
+The account's spot quota in ca-central-1 is 32 vCPUs in all, shared with project 19's
+machine. While that one runs (16 vCPUs), this one launches at 16 instead:
+`TYPES="c6a.4xlarge c6i.4xlarge c7i-flex.4xlarge" MAX_PRICE_USD=0.32`, US$0.26 to 0.28 an
+hour on 2026-11-07. The first machine, `i-0314fb6e05b0842e6`, was a c6a.4xlarge in
+ca-central-1a at US$0.2589. Every timing names the type it ran on.
+
 **Spend controls, in the order they bite.**
 
 | Control | Where | What it does |
