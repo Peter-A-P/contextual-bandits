@@ -11,6 +11,13 @@
       0.0064324440534842785
     ]
   },
+  "logged": {
+    "click_rate": 0.004815026862598819,
+    "ci": [
+      0.004670419912443542,
+      0.00496194706130687
+    ]
+  },
   "weights": {
     "max": 12.551192,
     "p99": 9.96153,
@@ -35,7 +42,27 @@
         -0.05210103429370948,
         0.07195368831800687
       ],
-      "abs_relative_error": 0.004689095953789968
+      "abs_relative_error": 0.004689095953789968,
+      "choice": {
+        "estimated_lift": 0.33110082872928204,
+        "estimated_lift_ci": [
+          0.26175331599343477,
+          0.4035323711350024
+        ],
+        "true_lift": 0.32488830036083627,
+        "true_lift_ci": [
+          0.2836714342712227,
+          0.36875985233524217
+        ],
+        "chooses": "target",
+        "correct": true,
+        "wrong_share": 0.0,
+        "given_up": 0.0,
+        "given_up_ci": [
+          0.0,
+          0.0
+        ]
+      }
     },
     "snips": {
       "estimate": 0.0064065220245227116,
@@ -48,7 +75,27 @@
         -0.05331958067858244,
         0.06981282673139877
       ],
-      "abs_relative_error": 0.004255789617575001
+      "abs_relative_error": 0.004255789617575001,
+      "choice": {
+        "estimated_lift": 0.3305267462339585,
+        "estimated_lift_ci": [
+          0.2605730536935765,
+          0.40280905520471827
+        ],
+        "true_lift": 0.32488830036083627,
+        "true_lift_ci": [
+          0.2836714342712227,
+          0.36875985233524217
+        ],
+        "chooses": "target",
+        "correct": true,
+        "wrong_share": 0.0,
+        "given_up": 0.0,
+        "given_up_ci": [
+          0.0,
+          0.0
+        ]
+      }
     },
     "dm": {
       "estimate": 0.006369086829709062,
@@ -61,7 +108,27 @@
         -0.010011490669218128,
         0.007193669176630901
       ],
-      "abs_relative_error": 0.0016123726993836351
+      "abs_relative_error": 0.0016123726993836351,
+      "choice": {
+        "estimated_lift": 0.32275208663560173,
+        "estimated_lift_ci": [
+          0.28311134328042936,
+          0.3636381001982499
+        ],
+        "true_lift": 0.32488830036083627,
+        "true_lift_ci": [
+          0.2836714342712227,
+          0.36875985233524217
+        ],
+        "chooses": "target",
+        "correct": true,
+        "wrong_share": 0.0,
+        "given_up": 0.0,
+        "given_up_ci": [
+          0.0,
+          0.0
+        ]
+      }
     },
     "dr": {
       "estimate": 0.006354470377966636,
@@ -74,7 +141,27 @@
         -0.061044282258558284,
         0.061078452705030636
       ],
-      "abs_relative_error": 0.003903577854038609
+      "abs_relative_error": 0.003903577854038609,
+      "choice": {
+        "estimated_lift": 0.31971649573247296,
+        "estimated_lift_ci": [
+          0.24895315926063358,
+          0.391227724158882
+        ],
+        "true_lift": 0.32488830036083627,
+        "true_lift_ci": [
+          0.2836714342712227,
+          0.36875985233524217
+        ],
+        "chooses": "target",
+        "correct": true,
+        "wrong_share": 0.0,
+        "given_up": 0.0,
+        "given_up_ci": [
+          0.0,
+          0.0
+        ]
+      }
     },
     "sndr": {
       "estimate": 0.006354476681808512,
@@ -87,7 +174,27 @@
         -0.06098342290759727,
         0.06103989837954396
       ],
-      "abs_relative_error": 0.0039025896938986726
+      "abs_relative_error": 0.0039025896938986726,
+      "choice": {
+        "estimated_lift": 0.31971780493428126,
+        "estimated_lift_ci": [
+          0.24911892028025134,
+          0.3911600796125488
+        ],
+        "true_lift": 0.32488830036083627,
+        "true_lift_ci": [
+          0.2836714342712227,
+          0.36875985233524217
+        ],
+        "chooses": "target",
+        "correct": true,
+        "wrong_share": 0.0,
+        "given_up": 0.0,
+        "given_up_ci": [
+          0.0,
+          0.0
+        ]
+      }
     },
     "switch-dr": {
       "estimate": 0.006445510676982769,
@@ -100,7 +207,27 @@
         -0.04488075461950077,
         0.06466794707019953
       ],
-      "abs_relative_error": 0.010367464534561943
+      "abs_relative_error": 0.010367464534561943,
+      "choice": {
+        "estimated_lift": 0.3386240328270833,
+        "estimated_lift_ci": [
+          0.27608977305794274,
+          0.4036926341257047
+        ],
+        "true_lift": 0.32488830036083627,
+        "true_lift_ci": [
+          0.2836714342712227,
+          0.36875985233524217
+        ],
+        "chooses": "target",
+        "correct": true,
+        "wrong_share": 0.0,
+        "given_up": 0.0,
+        "given_up_ci": [
+          0.0,
+          0.0
+        ]
+      }
     },
     "dr-os": {
       "estimate": 0.006356851883819977,
@@ -113,156 +240,365 @@
         -0.041692967212703304,
         0.037323579546954595
       ],
-      "abs_relative_error": 0.0035302643725473315
+      "abs_relative_error": 0.0035302643725473315,
+      "choice": {
+        "estimated_lift": 0.32021109439646755,
+        "estimated_lift_ci": [
+          0.27525831428674075,
+          0.36577367390515114
+        ],
+        "true_lift": 0.32488830036083627,
+        "true_lift_ci": [
+          0.2836714342712227,
+          0.36875985233524217
+        ],
+        "chooses": "target",
+        "correct": true,
+        "wrong_share": 0.0,
+        "given_up": 0.0,
+        "given_up_ci": [
+          0.0,
+          0.0
+        ]
+      }
     }
   },
   "paired": {
     "ips vs snips": {
+      "difference": 0.00043330633621496695,
       "ci": [
         -0.0041194390873138505,
         0.0043305861273733905
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 85693462.06047718,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 99.11513854679087
+      }
     },
     "ips vs dm": {
+      "difference": 0.0030767232544063328,
       "ci": [
         -0.004385326090478206,
         0.06995849890269794
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 137965004.2641666,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 159.57367322376237
+      }
     },
     "ips vs dr": {
+      "difference": 0.0007855180997513589,
       "ci": [
         -0.012853693927212789,
         0.01329595845983387
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 404851335.90409964,
+        "range": [
+          1413086.2493805676,
+          null
+        ],
+        "multiple": 468.2608834343641
+      }
     },
     "ips vs sndr": {
+      "difference": 0.0007865062598912953,
       "ci": [
         -0.012780623169708837,
         0.013324947908400317
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 403747147.9203951,
+        "range": [
+          1406639.4549848067,
+          null
+        ],
+        "multiple": 466.9837528067166
+      }
     },
     "ips vs switch-dr": {
+      "difference": -0.005678368580771975,
       "ci": [
         -0.025046764993164206,
         0.0319775029089278
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 21813715.615689494,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 25.230273039307292
+      }
     },
     "ips vs dr-os": {
+      "difference": 0.0011588315812426364,
       "ci": [
         -0.011197417049821525,
         0.03814253436483037
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 415704070.8352362,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 480.8134201209091
+      }
     },
     "snips vs dm": {
+      "difference": 0.002643416918191366,
       "ci": [
         -0.004443568364469035,
         0.06751254290679806
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 183890052.9446253,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 212.69169942183277
+      }
     },
     "snips vs dr": {
+      "difference": 0.00035221176353639194,
       "ci": [
         -0.010774294716698237,
         0.01088774626196971
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 1692413338.7364178,
+        "range": [
+          1771079.9686953442,
+          null
+        ],
+        "multiple": 1957.4863532636095
+      }
     },
     "snips vs sndr": {
+      "difference": 0.00035319992367632835,
       "ci": [
         -0.010801587450571647,
         0.01085514886827426
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 1682899021.736154,
+        "range": [
+          1781671.7443095022,
+          null
+        ],
+        "multiple": 1946.4818632478634
+      }
     },
     "snips vs switch-dr": {
+      "difference": -0.006111674916986942,
       "ci": [
         -0.025262951458426497,
         0.031112960192606894
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 18793938.68681593,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 21.737525734098938
+      }
     },
     "snips vs dr-os": {
+      "difference": 0.0007255252450276695,
       "ci": [
         -0.011274172859728579,
         0.03595687207637634
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 1004944186.4982523,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 1162.3428425178001
+      }
     },
     "dm vs dr": {
+      "difference": -0.002291205154654974,
       "ci": [
         -0.06929891177795464,
         0.0045072616477863535
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 230461753.2467103,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 266.55765858384115
+      }
     },
     "dm vs sndr": {
+      "difference": -0.0022902169945150375,
       "ci": [
         -0.06942904863795785,
         0.004494164182645635
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 230463376.77425367,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 266.5595363952112
+      }
     },
     "dm vs switch-dr": {
+      "difference": -0.008755091835178308,
       "ci": [
         -0.06270037377254263,
         0.004449674651325476
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 15036279.273553466,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 17.39132563432568
+      }
     },
     "dm vs dr-os": {
+      "difference": -0.0019178916731636964,
       "ci": [
         -0.0417435051441667,
         0.004531683447555779
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 135545181.5072864,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 156.77484747860117
+      }
     },
     "dr vs sndr": {
+      "difference": 9.881601399364115e-07,
       "ci": [
         -0.00014513361604699947,
         0.00018187586110023904
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 16412441833.324379,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 18983.028659211504
+      }
     },
     "dr vs switch-dr": {
+      "difference": -0.006463886680523334,
       "ci": [
         -0.030210684008215343,
         0.03562057700571752
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 24942244.435640957,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 28.84880542183933
+      }
     },
     "dr vs dr-os": {
+      "difference": 0.0003733134814912775,
       "ci": [
         -0.008355912899640106,
         0.03217695654702062
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 2510998197.126843,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 2904.2814727607383
+      }
     },
     "sndr vs switch-dr": {
+      "difference": -0.0064648748406632706,
       "ci": [
         -0.0301984836477367,
         0.035606467556166234
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 24930248.31856753,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 28.834930421609823
+      }
     },
     "sndr vs dr-os": {
+      "difference": 0.0003723253213513411,
       "ci": [
         -0.008349462036420351,
         0.032244132785602196
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 2520706437.015735,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 2915.510258697219
+      }
     },
     "switch-dr vs dr-os": {
+      "difference": 0.006837200162014612,
       "ci": [
         -0.01822711730189441,
         0.03753311277097019
       ],
-      "distinguishable": false
+      "distinguishable": false,
+      "separating_rows": {
+        "rows": 16606897.118704002,
+        "range": [
+          864585.0,
+          null
+        ],
+        "multiple": 19.207940362953327
+      }
     }
   }
 }

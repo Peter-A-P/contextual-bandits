@@ -64,8 +64,8 @@ estimators err together like that, the error is coming from what they share rath
 the choice between them: the target is the production policy *replicated* from its starting
 priors, and the policy that wrote the Thompson logs updated as the week went on. The choice of
 estimator barely matters at this sample size. Of 21 pairs, none can be told apart on All or
-Women's and four on Men's. That outcome was accepted in advance (PLAN.md section 2.4); the
-sample size at which they would separate is the next number to compute. DM's narrow interval
+Women's and four on Men's. That outcome was accepted in advance (PLAN.md section 2.4), and the
+sample size at which they would separate is below. DM's narrow interval
 is not precision: the bootstrap holds the reward model fixed (docs/ope.md).
 
 **Would the estimate have deployed the better policy?** On OBD the two policies with an
@@ -76,6 +76,11 @@ the true gap between the two (docs/ope.md).
 ![Each estimator's estimated lift of Thompson sampling over uniform random, with its 95% interval, against the true lift (solid line, with its interval shaded) and zero (dashed), per campaign](docs/figures/cost-of-choice.svg)
 
 <!-- choice-table:start -->
+| Campaign | Uniform random click rate (95% CI) | True lift of Thompson sampling (95% CI) | Lowest estimated lift of the seven (95% CI) | Highest estimated lift (95% CI) | Estimators choosing the better policy | Largest share of replicates choosing wrongly | Clicks given up per 1,000 impressions, worst estimator (95% CI) |
+|---|---|---|---|---|---|---|---|
+| All | 0.347% (0.337% to 0.357%) | +42.8% (+38.5% to +47.1%) | DR-OS +34.4% (+30.8% to +38.2%) | IPS +35.3% (+27.2% to +43.8%) | 7 of 7 | 0.0% | 0.00 (0.00 to 0.00) |
+| Men's | 0.512% (0.493% to 0.532%) | +31.6% (+26.5% to +37.2%) | Switch-DR +15.7% (+9.7% to +22.2%) | DM +20.1% (+15.6% to +24.8%) | 7 of 7 | 0.0% | 0.00 (0.00 to 0.00) |
+| Women's | 0.482% (0.467% to 0.496%) | +32.5% (+28.4% to +36.9%) | DR +32.0% (+24.9% to +39.1%) | Switch-DR +33.9% (+27.6% to +40.4%) | 7 of 7 | 0.0% | 0.00 (0.00 to 0.00) |
 <!-- choice-table:end -->
 
 **How much data would tell the estimators apart?** The uniform-random rows at which a pair's
@@ -84,7 +89,26 @@ The range puts each end of the difference's interval in place of the difference;
 plug-in range, not a coverage-guaranteed interval. All 21 pairs are in `results/`.
 
 <!-- separation-table:start -->
+| Campaign | Uniform rows | Pairs apart now | Pairs apart within 10 times the rows | IPS vs DR (range) | IPS vs SNIPS (range) | DM vs DR (range) | DR vs DR-OS (range) |
+|---|---|---|---|---|---|---|---|
+| All | 1.4M | 0 of 21 | 4 of 21 | 3.8M (1.4M to unbounded) | 1.2B (1.4M to unbounded) | 22.2B (1.4M to unbounded) | 179.1M (1.4M to unbounded) |
+| Men's | 453k | 4 of 21 | 9 of 21 | 100k (50k to 325k) | 57k (35k to 112k) | 150.3M (453k to unbounded) | 67.7M (453k to unbounded) |
+| Women's | 865k | 0 of 21 | 0 of 21 | 404.9M (1.4M to unbounded) | 85.7M (865k to unbounded) | 230.5M (865k to unbounded) | 2.5B (865k to unbounded) |
 <!-- separation-table:end -->
+
+What these say, read on 2026-11-07. Every estimator, on every campaign, would have deployed
+the better policy, in every bootstrap replicate: the true lift of Thompson sampling over
+uniform random is 32 to 43%, far from zero. What they get wrong is the size of the gain. On
+Men's the seven put it at 16 to 20% against a true 32%, and no estimator's interval reaches
+the true value; a team sizing a launch on the offline number would expect between half and
+two thirds of the extra clicks it got. On All they put it at about 35% against 43%. On
+Women's they are right. The separating sample sizes say the same from the other side. On
+All the seven estimators' relative errors span less than one percentage point (-5.9% to
+-5.2%), and on Women's under 1.5 points; only the doubly robust pairs against IPS and SNIPS
+on All would separate within about three times the rows, and the rest would need tens of
+millions to billions of uniform-random impressions. Men's, where the errors span three
+points, has four pairs apart now and nine within ten times its rows. On this data the choice
+of estimator is not where most of the error is; the replication of the target policy is.
 
 **Does learning while sending beat a fixed split?** Hillstrom semi-synthetic simulator, 200
 seeds, under two outcome models; replay on Hillstrom's real randomised arms beside it.

@@ -84,3 +84,17 @@ def test_the_chart_is_an_svg_with_a_dot_per_estimator_and_campaign():
     assert svg.startswith("<svg")
     assert svg.count('class="dot"') == 14
     assert "prefers-color-scheme: dark" in svg
+
+
+def test_empty_markers_are_filled():
+    text = "<!-- t:start -->\n<!-- t:end -->\n"
+    assert replace_between(text, "t", "new") == "<!-- t:start -->\nnew\n<!-- t:end -->\n"
+
+
+def test_the_chart_axis_covers_every_interval():
+    from fairshare.report.charts import _ticks
+
+    ticks = _ticks(0.0, 0.471)
+    assert ticks[0] == 0.0
+    assert ticks[-1] >= 0.471
+    assert _ticks(-0.02, 0.3)[0] < -0.02

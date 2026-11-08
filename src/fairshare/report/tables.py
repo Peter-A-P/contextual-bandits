@@ -111,12 +111,12 @@ def _ope_notes(results: list[dict[str, Any]]) -> list[str]:
 def replace_between(text: str, name: str, body: str) -> str:
     """Replace what sits between ``<!-- name:start -->`` and ``<!-- name:end -->``."""
     pattern = re.compile(
-        rf"(<!-- {re.escape(name)}:start -->\n).*?(\n<!-- {re.escape(name)}:end -->)", re.S
+        rf"(<!-- {re.escape(name)}:start -->\n).*?(<!-- {re.escape(name)}:end -->)", re.S
     )
     if not pattern.search(text):
         msg = f"the README has no {name} markers"
         raise ValueError(msg)
-    return pattern.sub(lambda m: m.group(1) + body + m.group(2), text)
+    return pattern.sub(lambda m: m.group(1) + body + "\n" + m.group(2), text)
 
 
 def write_readme(root: Path | None = None) -> list[str]:

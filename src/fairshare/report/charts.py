@@ -49,14 +49,11 @@ STYLE = """
 
 
 def _ticks(low: float, high: float) -> list[float]:
+    """Ticks that cover ``[low, high]``, the last at or beyond ``high``."""
     step = 0.1 if high - low > 0.5 else 0.05
-    first = math.floor(low / step) * step
-    out = []
-    t = first
-    while t <= high + 1e-12:
-        out.append(round(t, 4))
-        t += step
-    return out
+    first = math.floor(low / step + 1e-9)
+    last = math.ceil(high / step - 1e-9)
+    return [round(i * step, 4) for i in range(first, last + 1)]
 
 
 def lift_chart(results: list[dict[str, Any]]) -> str:
