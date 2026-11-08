@@ -13,6 +13,8 @@ data_app = typer.Typer(no_args_is_help=True, help="Fetch, verify and convert the
 ope_app = typer.Typer(no_args_is_help=True, help="Off-policy evaluation against the truth.")
 app.add_typer(data_app, name="data")
 app.add_typer(ope_app, name="ope")
+simulate_app = typer.Typer(no_args_is_help=True, help="The semi-synthetic Hillstrom simulator.")
+app.add_typer(simulate_app, name="simulate")
 
 
 @data_app.command("fetch")
@@ -53,6 +55,21 @@ def ope_verify_seal() -> None:
 
     settings = seal.verify()
     typer.echo(f"seal ok: {seal.digest(settings)}")
+
+
+@simulate_app.command("calibrate")
+def simulate_calibrate() -> None:
+    """Fit both outcome-model families and write results/simulator-calibration.json."""
+    import json
+
+    from fairshare.data.registry import repo_root
+    from fairshare.env.simulator import calibration_report
+
+    path = repo_root() / "results" / "simulator-calibration.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(calibration_report(), indent=2)
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
+    typer.echo(f"wrote {path}")
 
 
 @app.command("report")

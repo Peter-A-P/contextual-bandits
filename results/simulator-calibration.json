@@ -1,0 +1,248 @@
+{
+  "seed": 20261112,
+  "n_folds": 5,
+  "families": {
+    "lightgbm": {
+      "arms": {
+        "Mens E-Mail": {
+          "rows": 21307,
+          "predicted": 0.18250699876993284,
+          "observed": 0.18275684047496127,
+          "brier": 0.14574740677429374,
+          "brier_base_rate": 0.14935677773457084,
+          "ece": 0.0044032234314379465
+        },
+        "Womens E-Mail": {
+          "rows": 21387,
+          "predicted": 0.1513085487206059,
+          "observed": 0.151400383410483,
+          "brier": 0.1252031034761485,
+          "brier_base_rate": 0.12847830731364174,
+          "ece": 0.005937682272704701
+        },
+        "No E-Mail": {
+          "rows": 21306,
+          "predicted": 0.10594519188838258,
+          "observed": 0.10616727682343002,
+          "brier": 0.09256275136504648,
+          "brier_base_rate": 0.0948957861553272,
+          "ece": 0.005002352059063833
+        }
+      },
+      "segments": {
+        "zip_code=Rural": {
+          "Mens E-Mail": {
+            "rows": 3243,
+            "predicted": 0.21967491634173564,
+            "observed": 0.22695035460992907
+          },
+          "Womens E-Mail": {
+            "rows": 3181,
+            "predicted": 0.17697533257439113,
+            "observed": 0.182646966362779
+          },
+          "No E-Mail": {
+            "rows": 3139,
+            "predicted": 0.14742734356965145,
+            "observed": 0.15355208665179992
+          }
+        },
+        "zip_code=Surburban": {
+          "Mens E-Mail": {
+            "rows": 9501,
+            "predicted": 0.1747172513597597,
+            "observed": 0.1733501736659299
+          },
+          "Womens E-Mail": {
+            "rows": 9650,
+            "predicted": 0.1484411960502466,
+            "observed": 0.14787564766839378
+          },
+          "No E-Mail": {
+            "rows": 9625,
+            "predicted": 0.09939551532886495,
+            "observed": 0.09901298701298701
+          }
+        },
+        "zip_code=Urban": {
+          "Mens E-Mail": {
+            "rows": 8563,
+            "predicted": 0.17707371994927396,
+            "observed": 0.17645684923508118
+          },
+          "Womens E-Mail": {
+            "rows": 8556,
+            "predicted": 0.14499998324960034,
+            "observed": 0.14375876577840113
+          },
+          "No E-Mail": {
+            "rows": 8542,
+            "predicted": 0.09808147879517891,
+            "observed": 0.0968157340201358
+          }
+        },
+        "newbie=0": {
+          "Mens E-Mail": {
+            "rows": 10621,
+            "predicted": 0.2084478663713029,
+            "observed": 0.21156199981169382
+          },
+          "Womens E-Mail": {
+            "rows": 10624,
+            "predicted": 0.17088796351031826,
+            "observed": 0.17385165662650603
+          },
+          "No E-Mail": {
+            "rows": 10611,
+            "predicted": 0.13105486630763577,
+            "observed": 0.13372914899632457
+          }
+        },
+        "newbie=1": {
+          "Mens E-Mail": {
+            "rows": 10686,
+            "predicted": 0.15672392233402122,
+            "observed": 0.1541268950028074
+          },
+          "Womens E-Mail": {
+            "rows": 10763,
+            "predicted": 0.13198199453256312,
+            "observed": 0.1292390597417077
+          },
+          "No E-Mail": {
+            "rows": 10695,
+            "predicted": 0.08103273230327782,
+            "observed": 0.0788218793828892
+          }
+        }
+      },
+      "best_arm_share": {
+        "Mens E-Mail": 0.7319375,
+        "Womens E-Mail": 0.263984375,
+        "No E-Mail": 0.004078125
+      },
+      "mean_gap_best_to_second": 0.03999239395434325
+    },
+    "logistic": {
+      "arms": {
+        "Mens E-Mail": {
+          "rows": 21307,
+          "predicted": 0.18279634077896345,
+          "observed": 0.18275684047496127,
+          "brier": 0.1450979433740533,
+          "brier_base_rate": 0.14935677773457084,
+          "ece": 0.009102351340454217
+        },
+        "Womens E-Mail": {
+          "rows": 21387,
+          "predicted": 0.15146139824843846,
+          "observed": 0.151400383410483,
+          "brier": 0.12525151799251624,
+          "brier_base_rate": 0.12847830731364174,
+          "ece": 0.007787567534231189
+        },
+        "No E-Mail": {
+          "rows": 21306,
+          "predicted": 0.10618851121276265,
+          "observed": 0.10616727682343002,
+          "brier": 0.09230990981049617,
+          "brier_base_rate": 0.0948957861553272,
+          "ece": 0.007092139248559287
+        }
+      },
+      "segments": {
+        "zip_code=Rural": {
+          "Mens E-Mail": {
+            "rows": 3243,
+            "predicted": 0.22695160390180708,
+            "observed": 0.22695035460992907
+          },
+          "Womens E-Mail": {
+            "rows": 3181,
+            "predicted": 0.18269323178145108,
+            "observed": 0.182646966362779
+          },
+          "No E-Mail": {
+            "rows": 3139,
+            "predicted": 0.15381993751101497,
+            "observed": 0.15355208665179992
+          }
+        },
+        "zip_code=Surburban": {
+          "Mens E-Mail": {
+            "rows": 9501,
+            "predicted": 0.17339651805707246,
+            "observed": 0.1733501736659299
+          },
+          "Womens E-Mail": {
+            "rows": 9650,
+            "predicted": 0.14795576684542902,
+            "observed": 0.14787564766839378
+          },
+          "No E-Mail": {
+            "rows": 9625,
+            "predicted": 0.09888921979418902,
+            "observed": 0.09901298701298701
+          }
+        },
+        "zip_code=Urban": {
+          "Mens E-Mail": {
+            "rows": 8563,
+            "predicted": 0.176503242258971,
+            "observed": 0.17645684923508118
+          },
+          "Womens E-Mail": {
+            "rows": 8556,
+            "predicted": 0.14380371715569984,
+            "observed": 0.14375876577840113
+          },
+          "No E-Mail": {
+            "rows": 8542,
+            "predicted": 0.0969097278778946,
+            "observed": 0.0968157340201358
+          }
+        },
+        "newbie=0": {
+          "Mens E-Mail": {
+            "rows": 10621,
+            "predicted": 0.21158624223900216,
+            "observed": 0.21156199981169382
+          },
+          "Womens E-Mail": {
+            "rows": 10624,
+            "predicted": 0.17392539980893756,
+            "observed": 0.17385165662650603
+          },
+          "No E-Mail": {
+            "rows": 10611,
+            "predicted": 0.13361115314804212,
+            "observed": 0.13372914899632457
+          }
+        },
+        "newbie=1": {
+          "Mens E-Mail": {
+            "rows": 10686,
+            "predicted": 0.15418156037403444,
+            "observed": 0.1541268950028074
+          },
+          "Womens E-Mail": {
+            "rows": 10763,
+            "predicted": 0.12928751061685412,
+            "observed": 0.1292390597417077
+          },
+          "No E-Mail": {
+            "rows": 10695,
+            "predicted": 0.07898125047641387,
+            "observed": 0.0788218793828892
+          }
+        }
+      },
+      "best_arm_share": {
+        "Mens E-Mail": 0.6880625,
+        "Womens E-Mail": 0.3119375,
+        "No E-Mail": 0.0
+      },
+      "mean_gap_best_to_second": 0.03464883343066106
+    }
+  }
+}
