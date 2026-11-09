@@ -297,7 +297,8 @@ worse email for good. The burden in this data comes from learning the smallest s
 little, so withholding exploration from it makes the burden worse. Under LinUCB the cap
 changes nothing at all: LinUCB already sends its single best guess every time, with the
 exploration built into the guess, so there is no random exploration to hold back. This is the
-approach tried and rejected for the burden; the evidence is in [docs/policies.md](docs/policies.md).
+approach tried and rejected for the burden; the evidence is in [docs/policies.md](docs/policies.md),
+and every approach dropped along the way is in [docs/rejected.md](docs/rejected.md).
 
 **What helps instead?** Two remedies that give the smallest segment more information, run for
 linear Thompson sampling: one model per zip code type, and a uniform floor that makes the
