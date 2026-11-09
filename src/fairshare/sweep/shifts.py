@@ -37,14 +37,21 @@ from fairshare.policies.thompson import BernoulliThompson
 TUNING_SHIFT_SEED = 20261115
 N_TUNING_SEEDS = 5
 
-#: Each tunable policy's grid, fixed before the tuning ran.
+#: Each tunable policy's grid, fixed before the tuning ran. The first grid stopped at gamma
+#: 0.9995, threshold 50 and delta 0.005, and the choices sat on those edges (2026-11-09), so
+#: the grid was widened and the tuning rerun before any reporting run was kept. Gamma 1.0
+#: is stationary Thompson sampling, so the grid can say that forgetting does not pay.
 GRID: dict[str, list[dict[str, float]]] = {
-    "discounted-thompson": [{"gamma": g} for g in (0.99, 0.995, 0.998, 0.999, 0.9995)],
+    "discounted-thompson": [
+        {"gamma": g} for g in (0.99, 0.995, 0.998, 0.999, 0.9995, 0.9998, 0.9999, 1.0)
+    ],
     "sliding-window-ucb": [
         {"window": w, "c": c} for w in (1_000, 3_000, 10_000) for c in (0.05, 0.15, 0.5)
     ],
     "change-detect-thompson": [
-        {"threshold": t, "delta": d} for t in (5.0, 15.0, 50.0) for d in (0.005, 0.02)
+        {"threshold": t, "delta": d}
+        for t in (5.0, 15.0, 50.0, 150.0, 500.0)
+        for d in (0.001, 0.002, 0.005, 0.02)
     ],
 }
 #: In the order the README lists them.
@@ -156,13 +163,28 @@ def shift_run(
     return out
 
 
+def point_name(name: str, point: dict[str, float]) -> str:
+    """A grid point as a job name, e.g. ``discounted-thompson~gamma=0.999``."""
+    return "~".join([name, *(f"{k}={v:g}" for k, v in sorted(point.items()))])
+
+
+def parse_point(job_name: str) -> tuple[str, dict[str, float]]:
+    """The policy and grid point a job name stands for."""
+    name, *pairs = job_name.split("~")
+    point = {k: float(v) for k, v in (p.split("=") for p in pairs)}
+    if point not in [{k: float(v) for k, v in g.items()} for g in GRID[name]]:
+        msg = f"{job_name!r} is not a point of the grid"
+        raise ValueError(msg)
+    return name, point
+
+
 def tuning_jobs(n_seeds: int = N_TUNING_SEEDS) -> list[tuple[str, str, str, int]]:
     """Every grid point on the tuning seeds under both models."""
     seeds = check_tuning(TUNING_SEEDS[:n_seeds])
     return [
-        ("shift-tune", f"{name}~{i}", family, seed)
+        ("shift-tune", point_name(name, point), family, seed)
         for name, grid in GRID.items()
-        for i in range(len(grid))
+        for point in grid
         for family in FAMILIES
         for seed in seeds
     ]
@@ -178,12 +200,12 @@ def run_shift_job(job: tuple[str, str, str, int], horizons: tuple[int, ...]) -> 
     """A Ray job: a grid point under the tuning schedule, or a tuned policy under the seal."""
     kind, policy, family, seed = job
     if kind == "shift-tune":
-        name, index = policy.split("~")
+        name, point = parse_point(policy)
         return shift_run(
             name,
             family,  # type: ignore[arg-type]
             seed,
-            params=GRID[name][int(index)],
+            params=point,
             schedule=generate(TUNING_SHIFT_SEED),
         )
     params = tuned_params()[policy] if policy in GRID else None

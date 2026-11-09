@@ -62,3 +62,12 @@ def test_one_short_shift_run_on_real_hillstrom(policy):
         assert lag["censored"] or 0 < lag["lag"] <= 3_000
     if policy == "change-detect-thompson":
         assert out["quiet_alarms"] <= len(out["alarms"])
+
+
+def test_a_grid_point_round_trips_through_its_job_name():
+    point = shifts.GRID["change-detect-thompson"][0]
+    name = shifts.point_name("change-detect-thompson", point)
+    assert name == "change-detect-thompson~delta=0.001~threshold=5"
+    assert shifts.parse_point(name) == ("change-detect-thompson", point)
+    with pytest.raises(ValueError, match="not a point"):
+        shifts.parse_point("discounted-thompson~gamma=0.5")
