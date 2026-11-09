@@ -290,3 +290,42 @@ def test_the_bench_table_refuses_a_run_that_does_not_name_its_machine(tmp_path: 
     (tmp_path / "results" / "bench-c16.json").write_text(json.dumps(run | {"machine": ""}))
     with pytest.raises(ValueError, match="does not name its machine"):
         bench_table(tmp_path)
+
+
+def test_the_gate_table_reads_the_ledger_and_widens_by_seed(tmp_path):
+    import json
+
+    from fairshare.report.sim_tables import gate_table
+
+    def run(seed, hits):
+        return {"seed": seed, "visits": [1] * hits + [0] * (10 - hits)}
+
+    runs = {
+        ("gate", "fixed-test", "logistic"): {"runs": [run(1000, 2), run(1001, 2)]},
+        ("gate", "thompson", "logistic"): {"runs": [run(1000, 3), run(1001, 5)]},
+    }
+    record = {
+        "record_id": "r1",
+        "baseline": {"label": "fairshare/fixed-test"},
+        "candidate": {"label": "fairshare/thompson"},
+        "suites": [
+            {
+                "suite": "logistic",
+                "baseline_accuracy": 0.2,
+                "candidate_accuracy": 0.4,
+                "difference": 0.2,
+                "lo": 0.19,
+                "hi": 0.21,
+                "delta": 0.005,
+                "verdict": "pass",
+            }
+        ],
+    }
+    assert gate_table(tmp_path, runs) == ""
+    (tmp_path / "results" / "gate").mkdir(parents=True)
+    (tmp_path / "results" / "gate" / "ledger.jsonl").write_text(json.dumps(record) + "\n")
+    table = gate_table(tmp_path, runs)
+    assert "| Thompson sampling | logistic | 20.00% / 40.00% |" in table
+    assert "+20.00 (+19.00 to +21.00) points" in table
+    assert "+20.00 (+10.00 to +30.00) points" in table
+    assert "pass, record r1" in table

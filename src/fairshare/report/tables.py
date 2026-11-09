@@ -144,6 +144,7 @@ def write_readme(root: Path | None = None) -> list[str]:
         burden_table,
         cap_table,
         crossover_table,
+        gate_table,
         load_runs,
         obd_replay_table,
         regret_table,
@@ -176,6 +177,10 @@ def write_readme(root: Path | None = None) -> list[str]:
     if any(k[0] == "replay-obd" for k in runs):
         text = replace_between(text, "obd-replay-table", obd_replay_table(runs))
         written.append("obd-replay-table")
+    gate = gate_table(base, runs)
+    if gate:
+        text = replace_between(text, "gate-table", gate)
+        written.append("gate-table")
     bench = bench_table(base)
     if bench:
         text = replace_between(text, "bench-table", bench)

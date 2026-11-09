@@ -16,7 +16,7 @@ import numpy as np
 from scipy.stats import spearmanr
 
 from fairshare.env.simulator import FAMILIES
-from fairshare.eval.regret import HORIZONS, RANKING_HORIZON, over_seeds
+from fairshare.eval.regret import HORIZONS, RANKING_HORIZON, over_seeds, paired_difference
 
 POLICY_LABEL = {
     "uniform": "Uniform random",
@@ -427,4 +427,48 @@ def bench_table(root: Path) -> str:
             f"{b['audit']['rewards_sent']:,} | {b['machine']}, US${b['price_usd_hour']:.4f} "
             f"an hour on {b['price_date']} |"
         )
+    return "\n".join(lines)
+
+
+GATE_LEDGER = Path("results") / "gate" / "ledger.jsonl"
+
+
+def gate_table(root: Path, runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
+    """03's gate decision per candidate, with an interval over seeds beside the gate's own.
+
+    The gate's interval resamples the 200,000 contacts as if each were independent; contacts
+    in one run share the policy's state, so the interval over the 200 seeds, from the
+    committed gate runs, is the more honest width of the two.
+    """
+    path = root / GATE_LEDGER
+    if not path.exists():
+        return ""
+    lines = [
+        "| Candidate against the fixed test | Outcome model | Visit rate, test / candidate "
+        "| Difference, gate (95% CI, by contact) | Difference over seeds (95% CI) "
+        "| Margin | Verdict |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for line in path.read_text(encoding="utf-8").splitlines():
+        record = json.loads(line)
+        policy = record["candidate"]["label"].split("/", 1)[1]
+        for s in record["suites"]:
+            family = s["suite"]
+            rates = {}
+            for p in (record["baseline"]["label"].split("/", 1)[1], policy):
+                rates[p] = {
+                    r["seed"]: 100 * float(np.mean(r["visits"]))
+                    for r in runs[("gate", p, family)]["runs"]
+                }
+            base, cand = rates.values()
+            diff = paired_difference(cand, base)
+            low, high = diff["ci"]
+            lines.append(
+                f"| {POLICY_LABEL[policy]} | {FAMILY_LABEL[family]} | "
+                f"{100 * s['baseline_accuracy']:.2f}% / {100 * s['candidate_accuracy']:.2f}% | "
+                f"{100 * s['difference']:+.2f} ({100 * s['lo']:+.2f} to {100 * s['hi']:+.2f}) "
+                f"points | {diff['mean']:+.2f} ({low:+.2f} to {high:+.2f}) points | "
+                f"-{100 * s['delta']:.1f} points | "
+                f"{s['verdict']}, record {record['record_id']} |"
+            )
     return "\n".join(lines)

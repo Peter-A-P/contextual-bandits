@@ -409,6 +409,28 @@ rewards retry against each other. That is the cost of updating the policy on eve
 loop at volume would apply rewards to the statistics in batches from the log, which changes
 nothing in what the log records. Every decision carried its propensity and no reward was lost.
 
+**Would a release gate let the learner replace the fixed test?** Project 03's gate, run from
+its own repository on files this one writes (`fairshare gate export`), asks whether each
+candidate's visit rate is no more than 0.5 points below the fixed test's, a margin fixed
+before the runs. Its items are 1,000 contacts drawn once across the 200,000 rounds, on each of
+the 200 reporting seeds, paired by seed and round, so learning period and all.
+
+<!-- gate-table:start -->
+| Candidate against the fixed test | Outcome model | Visit rate, test / candidate | Difference, gate (95% CI, by contact) | Difference over seeds (95% CI) | Margin | Verdict |
+|---|---|---|---|---|---|---|
+| Linear Thompson sampling | LightGBM | 18.21% / 18.38% | +0.17 (+0.14 to +0.20) points | +0.17 (+0.13 to +0.21) points | -0.5 points | pass, record f3ce13e2cc9120f2 |
+| Linear Thompson sampling | logistic | 18.21% / 18.41% | +0.21 (+0.18 to +0.23) points | +0.21 (+0.16 to +0.26) points | -0.5 points | pass, record f3ce13e2cc9120f2 |
+| Thompson sampling | LightGBM | 18.21% / 18.30% | +0.09 (+0.07 to +0.11) points | +0.09 (+0.07 to +0.11) points | -0.5 points | pass, record b59b9f3bc39b4607 |
+| Thompson sampling | logistic | 18.21% / 18.30% | +0.09 (+0.08 to +0.11) points | +0.09 (+0.06 to +0.14) points | -0.5 points | pass, record b59b9f3bc39b4607 |
+<!-- gate-table:end -->
+
+Both learners pass under both outcome models, and both are ahead rather than merely not
+behind. The gate resamples contacts as if each were independent, but contacts in one run
+share the policy's state; the interval over seeds is the honest one, as wide or up to about
+twice as wide, and it still sits well clear of the margin. The decisions and the SHA-256 of each side file are in
+[results/gate/ledger.jsonl](results/gate/ledger.jsonl); the side files are rebuilt from the
+committed runs by the export command.
+
 ## What this does not do
 
 It does not send anything to anyone. The email experiment is a published 2008 retail test and
