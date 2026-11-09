@@ -128,8 +128,8 @@ def bench(
 
 
 def write(summary: dict[str, Any], audit: dict[str, Any], root: Path) -> Path:
-    """``results/bench.json``, with the log's audit beside the timings."""
-    path = root / "results" / "bench.json"
+    """``results/bench-c{concurrency}.json``, with the log's audit beside the timings."""
+    path = root / "results" / f"bench-c{summary['concurrency']}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps({**summary, "audit": audit}, indent=2) + "\n"
     path.write_text(text, encoding="utf-8", newline="\n")
