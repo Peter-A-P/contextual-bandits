@@ -1,0 +1,315 @@
+{
+  "schedule_seed": 20261115,
+  "grid": [
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.001,
+        "threshold": 150.0
+      },
+      "regret": 1709.9421820467828
+    },
+    {
+      "policy": "sliding-window-ucb",
+      "params": {
+        "c": 0.5,
+        "window": 10000.0
+      },
+      "regret": 2104.432920073795
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.02,
+        "threshold": 50.0
+      },
+      "regret": 1808.28692510047
+    },
+    {
+      "policy": "discounted-thompson",
+      "params": {
+        "gamma": 0.995
+      },
+      "regret": 3775.168144070277
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.001,
+        "threshold": 15.0
+      },
+      "regret": 2990.9323842132662
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.02,
+        "threshold": 5.0
+      },
+      "regret": 3982.220790025719
+    },
+    {
+      "policy": "discounted-thompson",
+      "params": {
+        "gamma": 0.9998
+      },
+      "regret": 2036.852037671934
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.002,
+        "threshold": 150.0
+      },
+      "regret": 1684.809868188881
+    },
+    {
+      "policy": "sliding-window-ucb",
+      "params": {
+        "c": 0.5,
+        "window": 3000.0
+      },
+      "regret": 2705.0817986823304
+    },
+    {
+      "policy": "discounted-thompson",
+      "params": {
+        "gamma": 0.9995
+      },
+      "regret": 2277.004272844337
+    },
+    {
+      "policy": "sliding-window-ucb",
+      "params": {
+        "c": 0.15,
+        "window": 10000.0
+      },
+      "regret": 1946.9815385114293
+    },
+    {
+      "policy": "sliding-window-ucb",
+      "params": {
+        "c": 0.5,
+        "window": 1000.0
+      },
+      "regret": 3331.0428812306914
+    },
+    {
+      "policy": "sliding-window-ucb",
+      "params": {
+        "c": 0.15,
+        "window": 3000.0
+      },
+      "regret": 1815.8817445546035
+    },
+    {
+      "policy": "discounted-thompson",
+      "params": {
+        "gamma": 0.998
+      },
+      "regret": 3166.6845893817017
+    },
+    {
+      "policy": "discounted-thompson",
+      "params": {
+        "gamma": 0.99
+      },
+      "regret": 4223.886757102061
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.001,
+        "threshold": 5.0
+      },
+      "regret": 4286.059289552721
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.005,
+        "threshold": 50.0
+      },
+      "regret": 1650.286260530232
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.002,
+        "threshold": 5.0
+      },
+      "regret": 4271.9978772202185
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.002,
+        "threshold": 15.0
+      },
+      "regret": 2983.6197534778403
+    },
+    {
+      "policy": "sliding-window-ucb",
+      "params": {
+        "c": 0.05,
+        "window": 1000.0
+      },
+      "regret": 2283.5511551188306
+    },
+    {
+      "policy": "sliding-window-ucb",
+      "params": {
+        "c": 0.05,
+        "window": 10000.0
+      },
+      "regret": 3744.302116671184
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.005,
+        "threshold": 500.0
+      },
+      "regret": 2043.6019399456861
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.005,
+        "threshold": 150.0
+      },
+      "regret": 1780.0999580501812
+    },
+    {
+      "policy": "discounted-thompson",
+      "params": {
+        "gamma": 1.0
+      },
+      "regret": 2254.8875877044293
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.02,
+        "threshold": 500.0
+      },
+      "regret": 2254.8875877044293
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.002,
+        "threshold": 500.0
+      },
+      "regret": 2054.995720092894
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.001,
+        "threshold": 500.0
+      },
+      "regret": 1997.7255158459861
+    },
+    {
+      "policy": "discounted-thompson",
+      "params": {
+        "gamma": 0.9999
+      },
+      "regret": 2043.2584973794335
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.02,
+        "threshold": 15.0
+      },
+      "regret": 1981.8033752245658
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.001,
+        "threshold": 50.0
+      },
+      "regret": 1865.581084214701
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.005,
+        "threshold": 5.0
+      },
+      "regret": 4230.2149201938655
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.002,
+        "threshold": 50.0
+      },
+      "regret": 1743.2281341556313
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.005,
+        "threshold": 15.0
+      },
+      "regret": 2803.519463802785
+    },
+    {
+      "policy": "change-detect-thompson",
+      "params": {
+        "delta": 0.02,
+        "threshold": 150.0
+      },
+      "regret": 1939.3091257920314
+    },
+    {
+      "policy": "sliding-window-ucb",
+      "params": {
+        "c": 0.05,
+        "window": 3000.0
+      },
+      "regret": 2811.3796882374345
+    },
+    {
+      "policy": "sliding-window-ucb",
+      "params": {
+        "c": 0.15,
+        "window": 1000.0
+      },
+      "regret": 2108.8980775438977
+    },
+    {
+      "policy": "discounted-thompson",
+      "params": {
+        "gamma": 0.999
+      },
+      "regret": 2660.255727450777
+    }
+  ],
+  "best": {
+    "change-detect-thompson": {
+      "params": {
+        "delta": 0.005,
+        "threshold": 50.0
+      },
+      "regret": 1650.286260530232
+    },
+    "discounted-thompson": {
+      "params": {
+        "gamma": 0.9998
+      },
+      "regret": 2036.852037671934
+    },
+    "sliding-window-ucb": {
+      "params": {
+        "c": 0.15,
+        "window": 3000.0
+      },
+      "regret": 1815.8817445546035
+    }
+  }
+}

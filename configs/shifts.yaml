@@ -1,0 +1,13 @@
+# Forgetting parameters for the shift runs, chosen by fairshare shifts tune on the
+# tuning seeds under the tuning schedule (never the sealed one). Do not hand-edit.
+tuned: true
+schedule_seed: 20261115
+policies:
+  change-detect-thompson:
+    delta: 0.005
+    threshold: 50.0
+  discounted-thompson:
+    gamma: 0.9998
+  sliding-window-ucb:
+    c: 0.15
+    window: 3000.0
