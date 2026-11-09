@@ -44,6 +44,7 @@ online = [
   "fastapi>=0.115,<1.0",      # the decision endpoint; pre-1.0, ceiling at the next major
   "uvicorn>=0.30,<1.0",       # its server
   "redis>=5.0,<7.0",          # policy state and the decision log; 6.x client still speaks 5.x
+  "httpx>=0.27,<1.0",         # the load generator for the latency bench, and FastAPI's test client
 ]
 
 [project.scripts]

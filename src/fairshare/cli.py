@@ -198,6 +198,49 @@ def shifts_run(
         typer.echo(f"wrote {path}")
 
 
+@app.command("serve")
+def serve(host: str = "0.0.0.0", port: int = 8000) -> None:
+    """The decision service over Redis (REDIS_URL); run in Docker for the measurement."""
+    import uvicorn
+
+    uvicorn.run("fairshare.online.service:app_from_env", factory=True, host=host, port=port)
+
+
+@app.command("bench")
+def bench_cmd(
+    machine: str = typer.Option(..., help="The rented machine, named: type and region."),
+    price: float = typer.Option(..., help="Its price in US$ an hour."),
+    price_date: str = typer.Option(..., help="The date of that price, YYYY-MM-DD."),
+    url: str = "http://localhost:8000",
+    redis_url: str = "redis://localhost:6379/0",
+    n: int = 20_000,
+    concurrency: int = 16,
+) -> None:
+    """The loop's latency under a closed-loop load, and an audit of the log it wrote."""
+    import json
+    from typing import cast
+
+    import redis
+
+    from fairshare.data.registry import repo_root
+    from fairshare.online.bench import bench, write
+    from fairshare.online.join import audit
+    from fairshare.online.store import RedisLike, RedisStore
+
+    summary = bench(
+        url,
+        n=n,
+        concurrency=concurrency,
+        machine=machine,
+        price_usd_hour=price,
+        price_date=price_date,
+    )
+    store = RedisStore(cast("RedisLike", redis.Redis.from_url(redis_url)), 3, 12)
+    checked = audit(store.records(), rewards_sent=summary["warmup"] + n)
+    typer.echo(json.dumps(summary | {"audit": checked}, indent=2))
+    typer.echo(f"wrote {write(summary, checked, repo_root())}")
+
+
 @app.command("watchdog")
 def watchdog(
     idle_minutes: float = 30.0,

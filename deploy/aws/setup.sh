@@ -14,7 +14,7 @@ on 'cloud-init status --wait >/dev/null; mkdir -p ~/fairshare ~/fairshare-data'
 git -C "$REPO" archive --format=tar HEAD | on 'tar -x -C ~/fairshare'
 git -C "$REPO" rev-parse HEAD | on 'cat > ~/fairshare/COMMIT'
 on 'echo FAIRSHARE_DATA=/home/ubuntu/fairshare-data > ~/.fairshare.env'
-on 'cd ~/fairshare && ~/.local/bin/uv sync --frozen --extra policies --extra sweep -q'
+on 'cd ~/fairshare && ~/.local/bin/uv sync --frozen --extra policies --extra sweep --extra online -q'
 on 'sudo tee /etc/systemd/system/fairshare-watchdog.service >/dev/null' < "$HERE/fairshare-watchdog.service"
 on 'sudo systemctl daemon-reload && sudo systemctl enable -q fairshare-watchdog.service && sudo systemctl restart fairshare-watchdog.service'
 on 'systemctl is-active fairshare-watchdog.service fairshare-lifetime.service; nproc; free -g | sed -n 2p'
