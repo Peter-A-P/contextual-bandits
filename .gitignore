@@ -59,3 +59,6 @@ Thumbs.db
 
 # Claude Code session state (worktrees, local settings)
 .claude/
+
+# Side files for the 03 gate, rebuilt by fairshare gate export from results/runs
+gate-files/

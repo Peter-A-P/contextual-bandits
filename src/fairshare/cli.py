@@ -241,6 +241,40 @@ def bench_cmd(
     typer.echo(f"wrote {write(summary, checked, repo_root())}")
 
 
+gate_app = typer.Typer(no_args_is_help=True, help="The 03 release gate's paired comparison.")
+app.add_typer(gate_app, name="gate")
+
+
+@gate_app.command("run")
+def gate_run(
+    staging: str = typer.Option("~/fairshare-data/runs", help="Where finished jobs are kept."),
+) -> None:
+    """Visits at the gate's rounds for the fixed test and each candidate, reporting seeds."""
+    from pathlib import Path
+
+    from fairshare.data.registry import repo_root
+    from fairshare.gate import gate_job, jobs
+    from fairshare.sweep.runner import collect, run_ray
+
+    where = Path(staging).expanduser() / "gate"
+    ran = run_ray(jobs(), where, horizons=(), job=gate_job)
+    typer.echo(f"{ran} jobs run; staged in {where}")
+    for path in collect(where, repo_root() / "results" / "runs"):
+        typer.echo(f"wrote {path}")
+
+
+@gate_app.command("export")
+def gate_export(out: str = "gate-files") -> None:
+    """The gate's spec per candidate and one side file per policy, for 03's gate compare."""
+    from pathlib import Path
+
+    from fairshare.data.registry import repo_root
+    from fairshare.gate import export
+
+    for path in export(repo_root() / "results" / "runs", Path(out)):
+        typer.echo(f"wrote {path}")
+
+
 @app.command("watchdog")
 def watchdog(
     idle_minutes: float = 30.0,

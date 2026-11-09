@@ -40,7 +40,9 @@ def load_runs(root: Path) -> dict[tuple[str, str, str], dict[str, Any]]:
     for path in sorted(folder.glob("*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         first = data["runs"][0]
-        if "lags" in first:
+        if "visits" in first:
+            kind, env = "gate", first["family"]
+        elif "lags" in first:
             kind, env = "shift", first["family"]
         elif "remedy" in first:
             kind, env = first["remedy"], first["family"]

@@ -284,7 +284,7 @@ every simulator number reproduces from one command.
 | Project | What crosses the line |
 |---|---|
 | 01 | `itx` at `v0.1.0` is a dependency for Hillstrom's URL, checksum, schema and encodings. The simulator's T-learner follows 01's LightGBM recipe. 01's question is who to treat; this project's is what to send; the composition is deferred |
-| 03 | The gate's `outcomes_file` adapter: paired per-seed outcomes for each learning policy against the fixed A/B test on the simulator, and per-round doubly robust contributions on OBD's uniform logs for each candidate policy against the logging policy, each with a stated delta |
+| 03 | The gate's `outcomes_file` adapter: paired per-seed outcomes for each learning policy against the fixed A/B test on the simulator, and per-round doubly robust contributions on OBD's uniform logs for each candidate policy against the logging policy, each with a stated delta. Amended 2026-11-09: 03's adapter takes graded booleans paired by item id (its docs/gate-adapter.md), so an item is one customer contact (a reporting seed and one of 1,000 rounds drawn once from seed 20261118) and its outcome is the visit; the same seed gives both sides the same customers and luck, so items pair. Linear Thompson sampling and Thompson sampling each go against the fixed test, one suite per outcome model, at a margin of 0.5 points fixed before the runs. OBD's doubly robust contributions are real-valued, not booleans, so that comparison is not passed through 03 and stays in `fairshare.ope` |
 | 02 | Interval and paired-delta conventions, through 03 |
 | 09 | The sealed-schedule idea, reused for the shift schedule. Nothing from 09's internal design |
 | 04 | Not in the plan. Any future model-written message goes through `boundary` |
