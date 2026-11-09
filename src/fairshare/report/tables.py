@@ -140,6 +140,7 @@ def write_readme(root: Path | None = None) -> list[str]:
             written += ["choice-table", "separation-table", CHART_PATH]
     from fairshare.report.sim_tables import (
         REMEDY_LABEL,
+        bench_table,
         burden_table,
         cap_table,
         crossover_table,
@@ -175,6 +176,10 @@ def write_readme(root: Path | None = None) -> list[str]:
     if any(k[0] == "replay-obd" for k in runs):
         text = replace_between(text, "obd-replay-table", obd_replay_table(runs))
         written.append("obd-replay-table")
+    bench = bench_table(base)
+    if bench:
+        text = replace_between(text, "bench-table", bench)
+        written.append("bench-table")
     readme.write_text(text, encoding="utf-8", newline="\n")
     return written
 

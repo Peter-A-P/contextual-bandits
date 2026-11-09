@@ -265,3 +265,28 @@ def test_the_shift_table_shows_lag_window_regret_and_alarms(tmp_path: Path):
     assert row.startswith("| Thompson sampling with a change detector | logistic | 1,000")
     assert "| 400 (400 to 400); 50% censored |" in row
     assert row.endswith("| 0.50 (0.50 to 0.50) |")
+
+
+def test_the_bench_table_refuses_a_run_that_does_not_name_its_machine(tmp_path: Path):
+    import json
+
+    from fairshare.report.sim_tables import bench_table
+
+    (tmp_path / "results").mkdir()
+    q = {"value": 2.0, "ci": [1.9, 2.1]}
+    run = {
+        "machine": "c6a.4xlarge",
+        "price_usd_hour": 0.25,
+        "price_date": "2026-11-08",
+        "concurrency": 1,
+        "decisions": 100,
+        "decisions_per_second": 50.0,
+        "decide": {"p50_ms": q, "p99_ms": q},
+        "reward": {"p50_ms": q, "p99_ms": q},
+        "audit": {"lost": 0, "rewards_sent": 110},
+    }
+    (tmp_path / "results" / "bench-c1.json").write_text(json.dumps(run))
+    assert "| 1 client, 100 decisions | 2.0 (1.9 to 2.1) |" in bench_table(tmp_path)
+    (tmp_path / "results" / "bench-c16.json").write_text(json.dumps(run | {"machine": ""}))
+    with pytest.raises(ValueError, match="does not name its machine"):
+        bench_table(tmp_path)

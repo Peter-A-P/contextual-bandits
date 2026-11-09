@@ -371,8 +371,23 @@ shifts. On this data, knowing the customer is worth more than noticing the chang
 policy that does both, such as linear Thompson sampling with a change detector, is the
 obvious next design and was not run.
 
-**The decision loop's latency** and the cost of each run follow in the same shape, each with its
-interval and its price date.
+**How fast is the decision loop?** FastAPI over Redis in Docker, one server worker, linear
+Thompson sampling with 256 posterior draws per decision; the client sends each decision's
+reward before its next decision and runs on the same machine ([docs/online.md](docs/online.md)).
+
+<!-- bench-table:start -->
+| Load | Decide p50 ms (95% CI) | Decide p99 ms (95% CI) | Reward p50 ms (95% CI) | Reward p99 ms (95% CI) | Decisions a second, one run | Rewards lost | Machine |
+|---|---|---|---|---|---|---|---|
+| 1 client, 5,000 decisions | 2.2 (2.2 to 2.2) | 2.7 (2.7 to 2.8) | 2.0 (2.0 to 2.0) | 2.3 (2.3 to 2.4) | 231 | 0 of 6,000 | c6a.4xlarge spot, ca-central-1a, US$0.2533 an hour on 2026-11-08 |
+| 16 clients, 20,000 decisions | 30.0 (29.9 to 30.2) | 90.3 (85.8 to 95.6) | 47.2 (46.5 to 48.0) | 238.7 (230.7 to 244.4) | 173 | 0 of 21,000 | c6a.4xlarge spot, ca-central-1a, US$0.2533 an hour on 2026-11-08 |
+<!-- bench-table:end -->
+
+One customer at a time, a decision takes about 2 ms, so the loop fits inside a send pipeline.
+Under 16 concurrent clients the median rises to 30 ms and throughput falls rather than rises,
+because every reward updates one key in Redis under an optimistic transaction and concurrent
+rewards retry against each other. That is the cost of updating the policy on every reward; a
+loop at volume would apply rewards to the statistics in batches from the log, which changes
+nothing in what the log records. Every decision carried its propensity and no reward was lost.
 
 ## What this does not do
 

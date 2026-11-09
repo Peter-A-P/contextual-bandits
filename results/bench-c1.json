@@ -1,0 +1,51 @@
+{
+  "machine": "c6a.4xlarge spot, ca-central-1a",
+  "host": "ip-172-31-26-201",
+  "price_usd_hour": 0.2533,
+  "price_date": "2026-11-08",
+  "decisions": 5000,
+  "concurrency": 1,
+  "warmup": 1000,
+  "client": "closed loop on the same machine as the service (httpx, asyncio)",
+  "decisions_per_second": 231.40576432622535,
+  "decide": {
+    "p50_ms": {
+      "value": 2.2331469999983256,
+      "ci": [
+        2.2302163749763793,
+        2.2361919999980273
+      ]
+    },
+    "p99_ms": {
+      "value": 2.7054469000012213,
+      "ci": [
+        2.6575480999929373,
+        2.7510749999919426
+      ]
+    }
+  },
+  "reward": {
+    "p50_ms": {
+      "value": 2.0264670000074148,
+      "ci": [
+        2.0243969999569345,
+        2.0285125000327753
+      ]
+    },
+    "p99_ms": {
+      "value": 2.2948698000232075,
+      "ci": [
+        2.265323599993395,
+        2.350964000015665
+      ]
+    }
+  },
+  "audit": {
+    "decisions": 6000,
+    "joined": 6000,
+    "pending": 0,
+    "rewards_sent": 6000,
+    "lost": 0,
+    "min_propensity": 0.00390625
+  }
+}

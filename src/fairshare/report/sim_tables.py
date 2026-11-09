@@ -393,3 +393,36 @@ def shift_table(runs: dict[tuple[str, str, str], dict[str, Any]]) -> str:
             "censoring point.",
         ]
     )
+
+
+def bench_table(root: Path) -> str:
+    """The online loop's latency at each load level measured, from ``results/bench-c*.json``."""
+    paths = sorted(
+        (root / "results").glob("bench-c*.json"), key=lambda p: int(p.stem.split("-c")[1])
+    )
+    if not paths:
+        return ""
+    lines = [
+        "| Load | Decide p50 ms (95% CI) | Decide p99 ms (95% CI) | Reward p50 ms (95% CI) "
+        "| Reward p99 ms (95% CI) | Decisions a second, one run | Rewards lost | Machine |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for path in paths:
+        b = json.loads(path.read_text(encoding="utf-8"))
+        if not b.get("machine") or not b.get("price_date"):
+            msg = f"{path.name} does not name its machine and price date"
+            raise ValueError(msg)
+        cells = []
+        for kind in ("decide", "reward"):
+            for q in ("p50_ms", "p99_ms"):
+                low, high = b[kind][q]["ci"]
+                cells.append(f"{b[kind][q]['value']:.1f} ({low:.1f} to {high:.1f})")
+        clients = "client" if b["concurrency"] == 1 else "clients"
+        lines.append(
+            f"| {b['concurrency']} {clients}, {b['decisions']:,} decisions | "
+            + " | ".join(cells)
+            + f" | {b['decisions_per_second']:,.0f} | {b['audit']['lost']} of "
+            f"{b['audit']['rewards_sent']:,} | {b['machine']}, US${b['price_usd_hour']:.4f} "
+            f"an hour on {b['price_date']} |"
+        )
+    return "\n".join(lines)
