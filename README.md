@@ -304,7 +304,31 @@ linear Thompson sampling: one model per zip code type, and a uniform floor that 
 learner explore a segment more while it carries more than its share.
 
 <!-- remedy-table:start -->
+| Policy | Outcome model | Remedy | Regret at 200k rounds (95% CI) | Change in regret, paired (95% CI) | Rural burden ratio (95% CI) | Final regret per 1,000 rural customers (95% CI) | Final regret per 1,000 suburban customers (95% CI) | Final regret per 1,000 urban customers (95% CI) |
+|---|---|---|---|---|---|---|---|---|
+| Linear Thompson sampling | LightGBM | none | 1,020 (989 to 1,055) |  | 1.16 (1.12 to 1.20) | 4.6 (4.5 to 4.9) | 4.1 (4.0 to 4.3) | 3.9 (3.7 to 4.1) |
+| Linear Thompson sampling | LightGBM | One model per zip code type | 1,241 (1,212 to 1,273) | 221 (176 to 267) | 1.43 (1.37 to 1.49) | 5.7 (5.3 to 6.1) | 4.3 (4.1 to 4.6) | 4.3 (4.1 to 4.5) |
+| Linear Thompson sampling | LightGBM | Floor of 5% when over its share | 1,113 (1,096 to 1,130) | 93 (61 to 121) | 1.24 (1.20 to 1.29) | 5.6 (5.4 to 5.7) | 4.4 (4.3 to 4.5) | 4.2 (4.1 to 4.4) |
+| Linear Thompson sampling | LightGBM | Floor of 20% when over its share | 1,632 (1,599 to 1,668) | 612 (563 to 660) | 1.34 (1.26 to 1.43) | 9.6 (9.1 to 10.1) | 6.5 (6.1 to 7.0) | 7.3 (6.7 to 7.8) |
+| Linear Thompson sampling | logistic | none | 437 (402 to 477) |  | 1.16 (1.09 to 1.22) | 1.6 (1.3 to 2.1) | 1.4 (1.2 to 1.6) | 1.3 (1.1 to 1.5) |
+| Linear Thompson sampling | logistic | One model per zip code type | 653 (622 to 688) | 217 (165 to 266) | 1.52 (1.43 to 1.61) | 2.4 (2.0 to 2.7) | 1.8 (1.6 to 2.1) | 1.5 (1.3 to 1.7) |
+| Linear Thompson sampling | logistic | Floor of 5% when over its share | 532 (517 to 548) | 95 (58 to 127) | 1.31 (1.23 to 1.41) | 2.3 (2.2 to 2.5) | 1.8 (1.6 to 1.9) | 1.7 (1.6 to 1.8) |
+| Linear Thompson sampling | logistic | Floor of 20% when over its share | 1,009 (976 to 1,043) | 573 (519 to 624) | 1.51 (1.36 to 1.68) | 6.2 (5.7 to 6.7) | 3.8 (3.3 to 4.2) | 4.4 (3.8 to 4.9) |
+
+Final regret is per customer over the last tenth of the 200k rounds, in expected visits per 1,000; the change is the run's regret minus the plain policy's on the same seed.
 <!-- remedy-table:end -->
+
+Neither helps. One model per zip code type costs about 220 visits and raises the rural burden
+to 1.43 and 1.52: a rural model learns from 15% of the customers alone, so it learns more
+slowly than the shared model, which borrows what the other segments teach it. The floor
+costs 93 to 612 visits and also raises the rural burden. Part of that is by construction:
+forced exploration in a segment is regret in that segment, so the floor keeps it over its
+share, which keeps the floor on, and the late regret includes the floor's own exploration.
+Across the cap and both remedies, nothing tried here lowered the rural customers' share of
+the cost without raising it, and the plain shared model is the best of them for rural
+customers as well as for everyone. The 16% excess they carry under it looks like the price
+of being the smallest segment, and a programme that wants it gone would need more rural data,
+not a different rule for spending exploration.
 
 **How long until it notices?** Rounds from a sealed, unannounced shift until most of the
 affected segment gets the new best message.

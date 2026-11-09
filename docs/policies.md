@@ -138,6 +138,19 @@ seeds under both outcome models with the swept `v`, not retuned:
 
 Both floors and the trigger were chosen before the runs, not swept.
 
+Result (2026-11-08, 200 reporting seeds, both outcome models; the remedy table in the
+README): both remedies are rejected with the cap.
+
+- One model per zip code type raised regret by about 220 visits over 200k rounds and the
+  rural burden ratio from 1.16 to 1.43 (LightGBM) and 1.52 (logistic). The shared model
+  pools what all three segments teach it, and the rural copy, alone with 15% of the
+  customers, learns more slowly.
+- The 5% floor raised regret by 93 and 95 visits and the rural burden to 1.24 and 1.31; the
+  20% floor by 612 and 573 visits. The trigger feeds itself: forced exploration is regret in
+  that segment, so the segment stays over its share and the floor stays on, and the final
+  regret includes the floor's own exploration. A floor that switches off after a fixed
+  budget of exploration would avoid that loop; it was not run.
+
 ## Non-stationary policies and the shift runs
 
 `fairshare.policies.nonstationary`, run by `fairshare shifts tune` and `fairshare shifts run`
