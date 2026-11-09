@@ -16,9 +16,28 @@ learner keeps sending the wrong message after the world changes.
 
 ## Result
 
-The first table is measured; the others are the tables the rest of the build fills. The plan
-was written before the first line of code ([PLAN.md](PLAN.md)), and every table is written by
-`fairshare report` from `results/`, never by hand.
+The answer, in brief (each number is in a table below with its interval):
+
+- **Learn while sending, but pick the learner by measurement.** Over 200,000 sends, linear
+  Thompson sampling loses 1,020 and 437 expected visits to the best email under the two
+  outcome models, against 1,393 and 826 for a fixed A/B test sized for 80% power. Neural-linear
+  Thompson sampling and Vowpal Wabbit, as tuned here, lose more than the fixed test.
+- **The simulator ranks the policies as real responses do** (rank correlation +0.98 and +1.00
+  with the replay on Hillstrom's randomised arms), but the ranking does not carry over to the
+  Open Bandit Dataset's 80 items, where the policies tuned on email do differently.
+- **The offline estimate chose the better policy every time, and still understated it.** All
+  seven estimators chose Thompson sampling over uniform random on all three campaigns; on the
+  Men's campaign they put its lift at 16 to 20% against a true 32%.
+- **The smallest segment pays more, and nothing tried here fixed that.** Rural customers, 15%
+  of the list, carry 16% more than their share of the learning cost; a cap, one model per
+  segment and an exploration floor each made it worse and cost visits.
+- **A change detector notices a tiring email first**, in about 14,000 sends, with a false
+  alarm about every 40,000 quiet sends; a learner that forgets nothing never notices.
+- **The decision loop takes about 2 ms a decision** for one client, logs every propensity and
+  lost none of 27,000 rewards.
+
+The plan was written before the first line of code ([PLAN.md](PLAN.md)), and every table is
+written by `fairshare report` from `results/`, never by hand.
 
 **How wrong is the offline estimate?** Open Bandit Dataset: the Thompson sampling policy's
 value estimated from the uniform-random logs, against the click rate it earned on its own logs.
@@ -397,8 +416,11 @@ the recommendations are a published log; regret, the burden by segment and the s
 measured on a simulator fitted to the email experiment, which is why every simulator number is
 reported under two outcome models and checked against a replay on the real responses. The
 segments are zip code type, new or returning, and purchase channel, not protected attributes,
-and no claim about discrimination is made. The cap on a segment's share of the learning cost
-uses regret the simulator knows and a deployment would have to estimate. And it does not use a
+and no claim about discrimination is made. The cap and the floor read regret the simulator
+knows and a deployment would have to estimate. The policies' parameters were tuned on the
+email simulator, which is why they do worse than they could on the Open Bandit Dataset, and
+the Open Bandit replay runs on 20 seeds where the simulator runs on 200. The latency is one
+worker on one machine with the client beside it, not a production load test. And it does not use a
 language model to write messages: a simulator cannot say how a person would answer text it has
 never seen, so generated messages are left out on purpose.
 
