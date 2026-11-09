@@ -1,0 +1,19 @@
+{
+  "fatigue": {
+    "arm": "the email best for the most customers",
+    "fraction": 0.55,
+    "start": 59378,
+    "window": 14499
+  },
+  "n_rounds": 160000,
+  "quiet": {
+    "end": 59378,
+    "start": 20000
+  },
+  "seed": 20261114,
+  "swap": {
+    "arms": "the segment's best and second-best by mean rate after fatigue",
+    "segment": "Suburban",
+    "start": 100127
+  }
+}

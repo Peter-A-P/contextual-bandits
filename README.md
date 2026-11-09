@@ -334,7 +334,42 @@ not a different rule for spending exploration.
 affected segment gets the new best message.
 
 <!-- shift-table:start -->
+| Policy | Outcome model | Detection lag, fatigue, median rounds (95% CI) | Detection lag, swap | Regret in the window, fatigue (95% CI) | Regret in the window, swap (95% CI) | False alarms per 10k quiet rounds (95% CI) |
+|---|---|---|---|---|---|---|
+| Thompson sampling, stationary | LightGBM | never detected (100% censored) | 445 (442 to 450); 0% censored | 758 (757 to 760) | 7 (7 to 7) | no detector |
+| Thompson sampling, stationary | logistic | never detected (100% censored) | 444 (440 to 448); 0% censored | 692 (691 to 694) | 6 (6 to 7) | no detector |
+| Discounted Thompson sampling | LightGBM | 24,635 (23,902 to 25,276); 1% censored | 2,152 (1,527 to 2,556); 0% censored | 424 (406 to 440) | 55 (48 to 63) | no detector |
+| Discounted Thompson sampling | logistic | 26,241 (24,632 to 27,192); 2% censored | 2,372 (2,064 to 2,541); 0% censored | 398 (384 to 413) | 54 (48 to 61) | no detector |
+| Sliding-window UCB | LightGBM | 15,800 (14,778 to 16,426); 0% censored | 2,810 (2,294 to 3,393); 0% censored | 223 (208 to 241) | 81 (70 to 93) | no detector |
+| Sliding-window UCB | logistic | 16,109 (15,345 to 16,620); 0% censored | 2,032 (1,506 to 2,502); 0% censored | 209 (194 to 225) | 63 (53 to 74) | no detector |
+| Thompson sampling with a change detector | LightGBM | 14,066 (13,518 to 15,156); 0% censored | 2,970 (2,534 to 3,999); 0% censored | 218 (206 to 232) | 96 (82 to 110) | 0.25 (0.22 to 0.29) |
+| Thompson sampling with a change detector | logistic | 14,428 (13,934 to 14,866); 0% censored | 3,666 (2,924 to 4,411); 0% censored | 191 (178 to 204) | 85 (73 to 97) | 0.24 (0.21 to 0.28) |
+| Linear Thompson sampling, stationary (reference) | LightGBM | 23,767 (17,077 to 27,103); 74% censored | 20,910 (12,108 to 32,170); 71% censored | 358 (335 to 382) | 771 (724 to 813) | no detector |
+| Linear Thompson sampling, stationary (reference) | logistic | 17,029 (2,239 to 25,568); 76% censored | 37,790 (25,527 to 46,639); 78% censored | 265 (245 to 286) | 734 (705 to 761) | no detector |
+
+Lag counts the customers whose best email the shift changes, until more than half of their last 200 decisions go to the new best; a run that never gets there before the next shift is censored, left out of the median and counted. The window's regret is every customer's, from the shift to the detection or the censoring point.
 <!-- shift-table:end -->
+
+The men's email is the one that tires: its effect over no email falls by 55% over 14,499
+rounds from round 59,378, which changes the best email for about a quarter to a third of
+customers. Stationary Thompson sampling never notices. The change detector notices first,
+in about 14,000 rounds from the start of the decline (part of which is the decline itself),
+and pays the least while it does; it raises a false alarm about once every 40,000 quiet
+rounds. The sliding window is close behind, and discounting takes almost twice as long.
+
+The swap needs a caution. For suburban customers it trades the women's email, best once the
+men's has tired, back below the men's: it undoes the fatigue for that segment. A policy that
+never left the men's email is right again at once, which is why stationary Thompson sampling
+shows a 445-round lag and almost no regret there. The schedule was sealed before any run, so
+it stands as drawn, and the swap column is read with that in mind: it measures how fast a
+policy returns to an email it has just learned to drop.
+
+Over the whole run, stationary linear Thompson sampling, which uses who the customer is but
+forgets nothing, still loses the fewest visits (1,715 and 1,312, against 1,937 and 1,572 for
+the best forgetting policy), although it is censored on three quarters of seeds for both
+shifts. On this data, knowing the customer is worth more than noticing the change quickly; a
+policy that does both, such as linear Thompson sampling with a change detector, is the
+obvious next design and was not run.
 
 **The decision loop's latency** and the cost of each run follow in the same shape, each with its
 interval and its price date.
