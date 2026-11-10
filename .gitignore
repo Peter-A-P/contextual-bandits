@@ -48,8 +48,8 @@ redis-data/
 *.sqlite
 *.sqlite3
 
-# The built site (fairshare site writes it; the workflow deploys it)
-site/out/
+# The built site: web/ filled with results/site-values.json by the portfolio site builder
+dist/
 
 # OS and editors
 .DS_Store

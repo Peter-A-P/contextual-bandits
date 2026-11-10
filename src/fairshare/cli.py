@@ -293,8 +293,13 @@ def watchdog(
 
 @app.command("report")
 def report() -> None:
-    """Fill the README's tables from results/."""
+    """Fill the README's tables and write the site's numbers, from results/."""
     from fairshare.report.tables import write_readme
 
     for name in write_readme():
         typer.echo(f"wrote {name}")
+    from fairshare.data.registry import repo_root
+    from fairshare.report.site import write
+
+    for path in write(repo_root()):
+        typer.echo(f"wrote {path.relative_to(repo_root()).as_posix()}")

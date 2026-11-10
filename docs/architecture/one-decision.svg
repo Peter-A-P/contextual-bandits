@@ -1,68 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1236" height="412" viewBox="0 0 1236 412" role="img" aria-label="A customer&#x27;s context reaches the base policy, which proposes a message with its probability; the cap wrapper checks the segment&#x27;s running regret against its share and, over the cap, sends the current best estimate instead; the decision and its propensity are written to the log; the reward arrives later and is joined by decision id; the log is what any later off-policy evaluation reads." font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1236" height="460" viewBox="0 0 1236 460" role="img" aria-label="A request with a customer&#x27;s context reaches the service, which reads linear Thompson sampling&#x27;s statistics from Redis, draws 256 posterior samples from a random stream seeded by the decision id, and samples a message from the share of draws each message wins; the decision is written to the log with its propensity and the statistics&#x27; version; the reward arrives later, is joined by decision id exactly once, and updates the statistics in one optimistic transaction; the audit checks every propensity and every join before the log is used to evaluate any other policy." font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#14201E"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#0E6E60"/></marker><marker id="arrow-signal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#A64C1C"/></marker><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#5C6B67"/></marker></defs>
-<rect width="1236" height="412" fill="#FFFFFF"/>
-<text x="28" y="42" font-size="16" font-weight="700" fill="#14201E">One decision: the cap, the propensity and the log</text>
+<rect width="1236" height="460" fill="#FFFFFF"/>
+<text x="28" y="42" font-size="16" font-weight="700" fill="#14201E">One decision: the propensity, the log and the reward</text>
 <path d="M 328.0 98.0 L 468.0 98.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 618.0 189.0 L 618.0 138.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
 <path d="M 768.0 98.0 L 908.0 98.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
-<path d="M 1058.0 138.0 L 1058.0 178.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
-<path d="M 908.0 210.0 L 768.0 210.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
-<path d="M 328.0 210.0 L 468.0 210.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
-<path d="M 568.0 247.0 L 568.0 316.0 Q 568.0 322.0 562.0 322.0 L 328.0 322.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
-<path d="M 668.0 247.0 L 668.0 316.0 Q 668.0 322.0 674.0 322.0 L 908.0 322.0" fill="none" stroke="#14201E" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-<path d="M 28.0 67.0 a 150.0 7 0 0 1 300.0 0 L 328.0 129.0 a 150.0 7 0 0 1 -300.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 28.0 67.0 a 150.0 7 0 0 0 300.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
-<text x="178.0" y="90.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">A customer&#x27;s context</text>
-<text x="178.0" y="106.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">recency, history, zip code type,</text>
-<text x="178.0" y="122.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">new or returning, channel</text>
-<rect x="468.0" y="58.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
-<text x="618.0" y="79.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Base policy</text>
-<text x="618.0" y="95.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">proposes a message and</text>
-<text x="618.0" y="111.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">its probability</text>
-<text x="618.0" y="128.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.policies</text>
-<rect x="908.0" y="58.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
-<rect x="908.0" y="58.0" width="5" height="80.0" rx="2" fill="#A64C1C"/>
-<text x="1058.0" y="79.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Cap wrapper</text>
-<text x="1058.0" y="95.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">segment regret over its share?</text>
-<text x="1058.0" y="111.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">if over: send the best estimate</text>
-<text x="1058.0" y="128.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.policies.capped</text>
-<rect x="908.0" y="178.0" width="300.0" height="64.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
-<text x="1058.0" y="206.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Decision</text>
-<text x="1058.0" y="222.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">message and propensity</text>
-<path d="M 468.0 180.0 a 150.0 7 0 0 1 300.0 0 L 768.0 240.0 a 150.0 7 0 0 1 -300.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 468.0 180.0 a 150.0 7 0 0 0 300.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
-<text x="618.0" y="203.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Decision log</text>
-<text x="618.0" y="219.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">id, context, message, propensity</text>
-<text x="618.0" y="236.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.online.store</text>
-<rect x="28.0" y="178.0" width="300.0" height="64.0" rx="32.0" fill="#F2F4F3" stroke="#14201E" stroke-width="1.1"/>
-<text x="178.0" y="206.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Reward, later</text>
-<text x="178.0" y="222.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">visited within two weeks</text>
-<rect x="28.0" y="290.0" width="300.0" height="64.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
-<rect x="28.0" y="290.0" width="5" height="64.0" rx="2" fill="#0E6E60"/>
-<text x="178.0" y="311.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Update</text>
-<text x="178.0" y="327.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">posterior and segment regret</text>
-<text x="178.0" y="344.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.online.join</text>
-<rect x="908.0" y="290.0" width="300.0" height="64.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
-<text x="1058.0" y="311.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Later evaluation</text>
-<text x="1058.0" y="327.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">any policy, from this log</text>
-<text x="1058.0" y="344.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.ope</text>
+<path d="M 1058.0 131.0 L 1058.0 196.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 328.0 234.0 L 468.0 234.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 1058.0 272.0 L 1058.0 330.0" fill="none" stroke="#14201E" stroke-width="1.4" marker-end="url(#arrow)"/>
+<path d="M 908.0 370.0 L 768.0 370.0" fill="none" stroke="#14201E" stroke-width="1.4" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<rect x="28.0" y="66.0" width="300.0" height="64.0" rx="32.0" fill="#F2F4F3" stroke="#14201E" stroke-width="1.1"/>
+<text x="178.0" y="94.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">POST /decide</text>
+<text x="178.0" y="110.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">a customer&#x27;s twelve features</text>
+<rect x="468.0" y="58.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<rect x="468.0" y="58.0" width="5" height="80.0" rx="2" fill="#0E6E60"/>
+<text x="618.0" y="79.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Posterior draws</text>
+<text x="618.0" y="95.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">256 samples, stream seeded</text>
+<text x="618.0" y="111.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">by the decision id</text>
+<text x="618.0" y="128.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.online.service</text>
+<rect x="908.0" y="65.0" width="300.0" height="66.0" rx="4" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<rect x="908.0" y="65.0" width="5" height="66.0" rx="2" fill="#A64C1C"/>
+<text x="1058.0" y="86.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Decision</text>
+<text x="1058.0" y="102.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">message, propensity, every</text>
+<text x="1058.0" y="118.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">message&#x27;s probability</text>
+<path d="M 468.0 196.0 a 150.0 7 0 0 1 300.0 0 L 768.0 272.0 a 150.0 7 0 0 1 -300.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 468.0 196.0 a 150.0 7 0 0 0 300.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="618.0" y="219.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Redis</text>
+<text x="618.0" y="235.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">the policy&#x27;s statistics,</text>
+<text x="618.0" y="251.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">with a version</text>
+<text x="618.0" y="268.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.online.store</text>
+<path d="M 908.0 203.0 a 150.0 7 0 0 1 300.0 0 L 1208.0 265.0 a 150.0 7 0 0 1 -300.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 908.0 203.0 a 150.0 7 0 0 0 300.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="1058.0" y="226.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Decision log</text>
+<text x="1058.0" y="242.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">id, context, message,</text>
+<text x="1058.0" y="258.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">propensity, version</text>
+<rect x="28.0" y="202.0" width="300.0" height="64.0" rx="32.0" fill="#F2F4F3" stroke="#14201E" stroke-width="1.1"/>
+<text x="178.0" y="230.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">POST /reward</text>
+<text x="178.0" y="246.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">visited or not, later</text>
+<rect x="908.0" y="330.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="1058.0" y="351.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Audit</text>
+<text x="1058.0" y="367.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">propensities check out;</text>
+<text x="1058.0" y="383.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">every reward joined once</text>
+<text x="1058.0" y="400.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.online.join</text>
+<rect x="468.0" y="338.0" width="300.0" height="64.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
+<text x="618.0" y="359.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Later evaluation</text>
+<text x="618.0" y="375.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">any other policy, from this log</text>
+<text x="618.0" y="392.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.ope</text>
 <rect x="374.3" y="88.0" width="47.4" height="20.0" rx="3" fill="#FFFFFF"/>
 <text x="398.0" y="100.0" font-size="12" text-anchor="middle" fill="#14201E">context</text>
-<rect x="811.0" y="88.0" width="54.0" height="20.0" rx="3" fill="#FFFFFF"/>
-<text x="838.0" y="100.0" font-size="12" text-anchor="middle" fill="#14201E">proposal</text>
-<rect x="1033.0" y="148.0" width="50.0" height="20.0" rx="3" fill="#FFFFFF"/>
-<text x="1058.0" y="160.0" font-size="12" text-anchor="middle" fill="#14201E">decides</text>
-<rect x="818.3" y="200.0" width="39.3" height="20.0" rx="3" fill="#FFFFFF"/>
-<text x="838.0" y="212.0" font-size="12" text-anchor="middle" fill="#14201E">writes</text>
-<rect x="363.7" y="200.0" width="68.7" height="20.0" rx="3" fill="#FFFFFF"/>
-<text x="398.0" y="212.0" font-size="12" text-anchor="middle" fill="#14201E">joined by id</text>
-<rect x="420.7" y="312.0" width="54.7" height="20.0" rx="3" fill="#FFFFFF"/>
-<text x="448.0" y="324.0" font-size="12" text-anchor="middle" fill="#14201E">outcome</text>
-<rect x="751.7" y="312.0" width="72.7" height="20.0" rx="3" fill="#FFFFFF"/>
-<text x="788.0" y="324.0" font-size="12" text-anchor="middle" fill="#5C6B67">propensities</text>
-<rect x="28" y="376" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
-<text x="62" y="388" font-size="11" fill="#5C6B67">the cap</text>
-<rect x="125.72999999999999" y="376" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
-<text x="159.73" y="388" font-size="11" fill="#5C6B67">built here</text>
-<path d="M 239.6 383.0 a 13.0 7 0 0 1 26.0 0 L 265.6 385.0 a 13.0 7 0 0 1 -26.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 239.6 383.0 a 13.0 7 0 0 0 26.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
-<text x="273.63" y="388" font-size="11" fill="#5C6B67">data at rest</text>
-<path d="M 364.31 384 L 392.31 384" stroke="#14201E" stroke-width="1.4" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
-<text x="400.31" y="388" font-size="11" fill="#5C6B67">later, offline</text>
+<rect x="599.0" y="153.5" width="38.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="618.0" y="165.5" font-size="12" text-anchor="middle" fill="#14201E">reads</text>
+<rect x="811.7" y="88.0" width="52.7" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="838.0" y="100.0" font-size="12" text-anchor="middle" fill="#14201E">samples</text>
+<rect x="1038.3" y="153.5" width="39.3" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="1058.0" y="165.5" font-size="12" text-anchor="middle" fill="#14201E">writes</text>
+<rect x="339.0" y="224.0" width="118.1" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="398.0" y="236.0" font-size="12" text-anchor="middle" fill="#14201E">joined by id, updates</text>
+<rect x="1031.0" y="291.0" width="54.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="1058.0" y="303.0" font-size="12" text-anchor="middle" fill="#14201E">checked</text>
+<rect x="806.0" y="360.0" width="64.0" height="20.0" rx="3" fill="#FFFFFF"/>
+<text x="838.0" y="372.0" font-size="12" text-anchor="middle" fill="#5C6B67">trusted log</text>
+<rect x="28" y="424" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#A64C1C" stroke-width="1.6"/>
+<text x="62" y="436" font-size="11" fill="#5C6B67">what is logged</text>
+<rect x="163.45999999999998" y="424" width="26" height="16" rx="3" fill="#FFFFFF" stroke="#0E6E60" stroke-width="1.6"/>
+<text x="197.45999999999998" y="436" font-size="11" fill="#5C6B67">built here</text>
+<path d="M 277.4 431.0 a 13.0 7 0 0 1 26.0 0 L 303.4 433.0 a 13.0 7 0 0 1 -26.0 0 Z" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/><path d="M 277.4 431.0 a 13.0 7 0 0 0 26.0 0" fill="none" stroke="#14201E" stroke-width="1.1"/>
+<text x="311.36" y="436" font-size="11" fill="#5C6B67">data at rest</text>
+<path d="M 402.04 432 L 430.04 432" stroke="#14201E" stroke-width="1.4" fill="none" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+<text x="438.04" y="436" font-size="11" fill="#5C6B67">later, offline</text>
 </svg>

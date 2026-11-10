@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Which Message Works, While Sending It: a learning policy against a fixed A/B test, measured</title>
+<meta name="description" content="Contextual bandits against a fixed A/B test on a real email experiment and real recommendation logs: what learning while sending earns, whether the offline estimate can be trusted, and who pays for the exploring.">
+<link rel="canonical" href="https://bandits.peterparker.ca/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Peter Parker">
+<meta property="og:url" content="https://bandits.peterparker.ca/">
+<meta property="og:title" content="Learn Which Message Works, While Sending It">
+<meta property="og:description" content="Contextual bandits against a fixed A/B test on a real email experiment and real recommendation logs: what learning while sending earns, whether the offline estimate can be trusted, and who pays for the exploring.">
+<meta property="og:image" content="https://bandits.peterparker.ca/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Learn which message works, while sending it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?v={{version}}">
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="https://peterparker.ca"><span class="mono-mark" aria-hidden="true">P</span>Peter Parker</a>
+    <p class="top-nav"><a href="https://github.com/Peter-A-P/contextual-bandits">Project 20: Learn Which Message Works, While Sending It</a></p>
+  </div>
+</header>
+<nav class="tabs" aria-label="This site">
+  <div class="tabs-inner">
+    <a href="index.html" aria-current="page">Overview</a>
+    <a href="#offline">Estimate</a>
+    <a href="#learning">Learn or test</a>
+    <a href="#truth">Simulator</a>
+    <a href="#burden">Who pays</a>
+    <a href="#shifts">Shifts</a>
+    <a href="#rejected">What failed</a>
+    <a href="architecture.html">How it's built</a>
+  </div>
+</nav>
+<main>
+
+  <header class="hero">
+    <p class="eyebrow">Contextual bandits against a fixed A/B test, on two real experiments</p>
+    <h1>Learn which message works while you send it, <span class="hl">or test first and then commit?</span></h1>
+    <p class="lead">
+      An organisation that sends one of several messages (an email, a reminder, an offer)
+      usually runs an A/B test, picks the winner and sends it to everyone. A
+      <strong>learning policy</strong> works out which message suits whom while it sends. This
+      project measures what that buys on a real randomised email experiment and on real logged
+      recommendations, and what it costs: whether the offline estimate shown before launch can be
+      trusted, <strong>which customers pay for the learning</strong>, and how long a learner keeps
+      sending a message after it has <strong>stopped working</strong>.
+    </p>
+    <p class="hero-cta"><a class="button" href="#learning">See a learner race the fixed test</a></p>
+    <div class="hero-points">
+      <div class="point">
+        <span class="point-figure">{{regret_lts_log}}</span>
+        <span class="point-unit">visits lost over {{horizon}} sends by the best learner</span>
+        <span class="point-label">against {{regret_fixed_log}} for a fixed A/B test ({{regret_lts_lgb}} against {{regret_fixed_lgb}} under the second outcome model), averaged over {{n_seeds}} simulated runs</span>
+      </div>
+      <div class="point violet">
+        <span class="point-figure">{{rho_lgb}}, {{rho_log}}</span>
+        <span class="point-unit">agreement between the simulator's ranking and real responses</span>
+        <span class="point-label">rank correlation over {{n_policies}} policies, replayed on the email experiment's randomised arms; it did not carry over to other data</span>
+      </div>
+      <div class="point good">
+        <span class="point-figure">{{ope_mens_correct}}</span>
+        <span class="point-unit">offline estimates that picked the better policy</span>
+        <span class="point-label">on all three campaigns; on one of them they put its gain at {{ope_mens_low}} to {{ope_mens_high}} when it was {{ope_mens_true}}</span>
+      </div>
+      <div class="point warnline">
+        <span class="point-figure">{{rural_lts_lgb}}</span>
+        <span class="point-unit">rural customers' share of the learning cost, against a fair 1.0</span>
+        <span class="point-label">{{rural_share}} of the customers carry {{rural_lts_lgb_excess}} more than their share; a cap and two remedies each made it worse</span>
+      </div>
+    </div>
+    <p class="hero-note">
+      {{hillstrom_rows}} customers from Hillstrom's 2008 email experiment and the Open Bandit
+      Dataset's logs from a fashion site. Every number on this page is read from the files the
+      repository's report command writes, and can be reproduced from
+      <a href="https://github.com/Peter-A-P/contextual-bandits">the public repository</a>.
+      <a href="architecture.html">See how it's built</a>, in three diagrams.
+    </p>
+  </header>
+
+  <nav class="toc" aria-label="On this page">
+    <p class="eyebrow">On this page</p>
+    <ol>
+      <li><a href="#picture">The whole idea in one picture</a></li>
+      <li><a href="#offline">Would the offline estimate have fooled you?</a></li>
+      <li><a href="#learning">Learning beats a fixed split, if you pick the learner well</a></li>
+      <li><a href="#truth">Does the simulator tell the truth?</a></li>
+      <li><a href="#burden">Who pays for the learning?</a></li>
+      <li><a href="#shifts">When the message stops working</a></li>
+      <li><a href="#gate">Would a release gate sign it off?</a></li>
+      <li><a href="#loop">Fast enough to sit in a send pipeline?</a></li>
+      <li><a href="#sealed">Locked before it was scored</a></li>
+      <li><a href="#rejected">What did not work</a></li>
+      <li><a href="#limits">What this does not do</a></li>
+      <li><a href="#engineering">How it is engineered</a></li>
+      <li><a href="#built">How this was built</a></li>
+    </ol>
+  </nav>
+
+  <noscript>
+    <p class="warning">
+      The charts on this page are drawn in the browser, so they need JavaScript. The words work
+      without it, and every number is also in the repository's README as a table.
+    </p>
+  </noscript>
+
+  <p class="warning" id="failure" hidden></p>
+
+  <div class="part">
+    <p class="eyebrow">How it works</p>
+    <h2 class="part-title">Every decision logged with its odds, every answer key locked first</h2>
+    <p class="lead">
+      The rest of this page is the whole method, in the order it happens. Each part starts in
+      plain language, with a picture. Where there is more to say for someone who does this for
+      a living, it is folded away under <strong>For the technical reader</strong>, so you can
+      skip it if you only want the idea.
+    </p>
+  </div>
+
+  <section class="section" id="picture">
+    <h2>The whole idea in one picture</h2>
+    <p class="section-lead">
+      A sending policy can only be checked later if its log says how likely each choice was. So
+      every decision here records that probability, and every answer key is locked before
+      anything is scored against it.
+    </p>
+    <ol class="pipeline steps-7">
+      <li><span class="step">1</span><strong>Log</strong><span>Every decision records its message and the chance it had.</span></li>
+      <li class="key"><span class="step">2</span><strong>Seal</strong><span>Estimator settings and the shift schedule are hashed before the truth is read.</span></li>
+      <li><span class="step">3</span><strong>Estimate</strong><span>{{ope_n_estimators}} offline estimators guess a policy's value from random logs.</span></li>
+      <li><span class="step">4</span><strong>Learn</strong><span>{{n_policies}} policies send {{horizon}} emails to simulated customers, {{n_seeds}} times.</span></li>
+      <li><span class="step">5</span><strong>Check</strong><span>A replay on real responses checks the simulator's ranking.</span></li>
+      <li><span class="step">6</span><strong>Count</strong><span>Each segment's share of the cost is set against its share of customers.</span></li>
+      <li><span class="step">7</span><strong>Watch</strong><span>An email tires on a sealed schedule; each policy is timed until it notices.</span></li>
+    </ol>
+    <div class="verdict">
+      <p><strong>The hashes are committed to the repository before the runs they
+      constrain.</strong> Without them, an estimator tuned after seeing the truth, or a shift
+      placed where a favoured policy happens to do well, would give a result that only looks
+      measured.</p>
+    </div>
+  </section>
+
+  <section class="section" id="offline">
+    <h2>Would the offline estimate have fooled you?</h2>
+    <p class="section-lead">
+      Before a team launches a new policy it is usually shown an estimate of what the policy
+      would have earned, worked out from logs that a different policy produced. That is
+      <span class="term" tabindex="0" data-note="Off-policy evaluation: estimating how a new policy would have done, using only the log of decisions another policy made, reweighted by how likely each logged choice was.">off-policy evaluation</span>.
+      The Open Bandit Dataset makes it checkable: the same fashion site ran random
+      recommendations and a Thompson sampling policy side by side, so the estimate is made from
+      the random logs and the Thompson sampling policy's own click rate is the answer.
+    </p>
+    <div class="seg" id="ope-campaign" role="group" aria-label="Campaign"></div>
+    <figure class="chart-figure">
+      <div id="ope-chart" class="chart"></div>
+      <p class="readout" id="ope-readout">Point at an estimator to read its estimate.</p>
+      <div class="legend" id="ope-legend"></div>
+      <figcaption>Each dot is one estimator's guess at how many more clicks Thompson sampling
+      gets than random recommendations, with its 95% interval. The shaded band is the true gain
+      with its interval. Right of the dashed zero line, the estimator would have launched
+      Thompson sampling.</figcaption>
+    </figure>
+    <div class="verdict">
+      <p><strong>Every estimator chose the better policy, and on the Men's campaign every one
+      understated it.</strong> {{ope_n_estimators}} estimators on three campaigns, and
+      {{ope_all_correct}} one chose Thompson sampling in every bootstrap replicate. On Men's they
+      put its gain at {{ope_mens_low}} to {{ope_mens_high}} when the truth was
+      {{ope_mens_true}}, so a team sizing a launch on that number would have expected between
+      half and two thirds of what it got. On Women's they were right ({{ope_womens_low}} to
+      {{ope_womens_high}} against {{ope_womens_true}}).</p>
+    </div>
+    <div class="assumption">
+      <p><strong>What this does not say.</strong> That the choice of estimator matters much.
+      The seven erred together, so the error comes from what they share: the target is the
+      Thompson sampling policy rebuilt from its starting settings, while the policy that wrote
+      the logs kept updating through the week.</p>
+    </div>
+    <details class="disclose">
+      <summary>For the technical reader: the estimators, the seal and the errors</summary>
+      <p>IPS, SNIPS, DM, DR, SNDR, Switch-DR and DR-OS, computed on the uniform-random log
+      ({{ope_all_uniform_rows}} rows for All, {{ope_mens_uniform_rows}} for Men's,
+      {{ope_womens_uniform_rows}} for Women's) against the Thompson sampling log's own click
+      rate ({{ope_all_truth_rows}}, {{ope_mens_truth_rows}} and {{ope_womens_truth_rows}} rows).
+      Every setting was committed in <code>manifests/ope-seal.json</code>, SHA-256
+      <code>{{ope_seal_short}}</code>, before the loader would release a Thompson sampling
+      click. Relative errors: All {{ope_all_err_low}} to {{ope_all_err_high}}, Men's
+      {{ope_mens_err_low}} to {{ope_mens_err_high}}, Women's {{ope_womens_err_low}} to
+      {{ope_womens_err_high}}. Intervals are percentile bootstrap over rows with every
+      estimator on the same resampled rows, so their differences are paired. DM's narrow
+      interval is not precision: the bootstrap holds its reward model fixed. The repository's
+      README also gives, for each pair of estimators, the sample size at which their errors
+      would separate.</p>
+    </details>
+  </section>
+
+  <section class="section" id="learning">
+    <h2>Learning beats a fixed split, if you pick the learner well</h2>
+    <p class="section-lead">
+      The fixed A/B test sends the three emails (men's, women's, none) evenly until it has
+      enough customers for a fair test, here {{fixed_test_rounds}}, then sends the winner to
+      everyone. A learning policy shifts towards the better email as answers come in, and a
+      <span class="term" tabindex="0" data-note="A contextual bandit chooses a message using what it knows about the person (purchase history, zip code type, new or returning), and learns from each response which message suits which kind of customer.">contextual</span>
+      one learns which email suits which customer. Both run on a simulator built from
+      Hillstrom's real email experiment, which knows every customer's chance of visiting under
+      each email, so the visits each policy gives up, its
+      <span class="term" tabindex="0" data-note="Regret: the visits a policy loses against sending every customer the email that is best for them. Zero is perfect.">regret</span>,
+      can be counted exactly.
+    </p>
+    <div class="seg model-switch" role="group" aria-label="Outcome model"></div>
+    <figure class="chart-figure">
+      <div id="race-chart" class="chart"></div>
+      <p class="readout" id="race-readout">Point along the chart to read each learner's lead at that send.</p>
+      <div class="legend" id="race-legend"></div>
+      <figcaption>Visits each learner has earned above the fixed test, on the same simulated
+      customers, averaged over {{n_seeds}} runs with a 95% band. Above zero the learner is
+      ahead. The test's even split hands every learner an early lead, and the lines show which
+      learners keep it once the test commits.</figcaption>
+    </figure>
+    <figure class="chart-figure">
+      <div id="regret-chart" class="chart"></div>
+      <p class="readout" id="regret-readout">Point at a policy to read its regret.</p>
+      <figcaption>Visits lost to each customer's best email over {{horizon}} sends, with 95%
+      intervals; the dashed line is the fixed test. Random sending, left off the scale, loses
+      {{regret_unif_lgb}} and {{regret_unif_log}}.</figcaption>
+    </figure>
+    <div class="verdict">
+      <p><strong>Linear Thompson sampling loses the fewest visits under both outcome models:
+      {{regret_lts_lgb}} and {{regret_lts_log}}, against {{regret_fixed_lgb}} and
+      {{regret_fixed_log}} for the fixed test.</strong> It is still ahead of the test at
+      {{horizon}} sends on {{ahead_lts_lgb}} of runs. Neural-linear Thompson sampling and Vowpal
+      Wabbit, as tuned here, lose more than the test, which overtakes them on
+      {{overtaken_neural_lgb}} and {{overtaken_vw_lgb}} runs. A contextual bandit is not a safe
+      default on its own: which one, and how it is tuned, decides whether it beats the test.</p>
+    </div>
+    <div class="assumption">
+      <p><strong>What this does not say.</strong> That a learner gives you an effect estimate.
+      The fixed test's estimate of each email's effect is unbiased; a learner's is skewed by
+      its own adaptive sending, so a team that has to report the effect should run the test.
+      And a team with fewer than {{fixed_test_rounds}} customers cannot finish the test at
+      all.</p>
+    </div>
+    <details class="disclose">
+      <summary>For the technical reader: the simulator, the tuning and every policy</summary>
+      <p>Two outcome models, a LightGBM T-learner and a logistic model, both fitted to
+      Hillstrom's {{hillstrom_rows}} customers and chosen on held-out calibration before any
+      policy ran; every simulator number is reported under both. Each policy's parameters
+      were tuned with Ray Tune and Optuna on {{n_tuning_seeds}} tuning seeds that never overlap
+      the {{n_seeds}} reporting seeds, and the code refuses a run that mixes them. Seeds are
+      paired: on a given seed every policy meets the same customers in the same order with the
+      same luck, so differences between policies are paired. Intervals are percentile bootstrap
+      over seeds.</p>
+      <div class="table-wrap">
+        <table class="tight">
+          <caption>Regret in expected visits, mean over {{n_seeds}} runs (95% interval). The fixed test is shaded.</caption>
+          <thead><tr><th>Policy</th><th class="num">LightGBM, 10k sends</th><th class="num">LightGBM, {{horizon_k}}</th><th class="num">Logistic, 10k sends</th><th class="num">Logistic, {{horizon_k}}</th></tr></thead>
+          <tbody>{{regret_rows}}</tbody>
+        </table>
+      </div>
+      <p>Plain Thompson sampling, which ignores who the customer is, loses the fewest visits
+      in the first 10,000 sends ({{regret10k_ts_lgb}} and {{regret10k_ts_log}}) and is
+      overtaken after: the contextual policies need volume to pay for their extra
+      parameters.</p>
+    </details>
+  </section>
+
+  <section class="section" id="truth">
+    <h2>Does the simulator tell the truth?</h2>
+    <p class="section-lead">
+      A simulator can flatter the policy it was built around. So every policy was also
+      <span class="term" tabindex="0" data-note="Replay: each 2008 customer was sent an email at random. A replay walks through them and keeps only the customers whose random email matches what the policy would have chosen, scoring the policy on their real response.">replayed</span>
+      on Hillstrom's real responses. In 2008 each customer was sent an email at random, and a
+      replay keeps only the customers whose random email matches what the policy would have
+      sent, about {{replay_kept_share}} of them.
+    </p>
+    <figure class="chart-figure">
+      <div id="replay-chart" class="chart"></div>
+      <p class="readout" id="replay-readout">Point at a dot to read its visit rate.</p>
+      <div class="legend" id="replay-legend"></div>
+      <figcaption>Each policy's visit rate on the real responses beside the simulator's under
+      each outcome model, over the first {{ranking_rounds}} sends, with 95% intervals. The
+      replay keeps about {{replay_kept}} customers per run.</figcaption>
+    </figure>
+    <div class="verdict">
+      <p><strong>The simulator ranks the {{n_policies}} policies as the real responses do.</strong>
+      Rank correlation {{rho_lgb}} under one outcome model and {{rho_log}} under the other, with
+      {{replay_best}} first in all three.</p>
+    </div>
+
+    <h3>On other data, the ranking does not carry over</h3>
+    <p>The same policies, with the settings tuned on the email simulator, replayed on the Open
+    Bandit Dataset's random log, with {{obd_items}} items to recommend and a click rate of {{obd_unif}} under random choice.</p>
+    <figure class="chart-figure">
+      <div id="obd-chart" class="chart"></div>
+      <p class="readout" id="obd-readout">Point at a bar to read its click rate.</p>
+      <figcaption>Click rate per impression in the replay, mean over {{obd_seeds}} runs with
+      95% intervals; the dashed line is random recommendation.</figcaption>
+    </figure>
+    <div class="verdict">
+      <p><strong>LinUCB earns {{obd_linucb}} clicks per impression, while the two Thompson
+      policies that led on email reach {{obd_ts}} and {{obd_lts}}, barely above random's
+      {{obd_unif}}.</strong> Tuned for a three-email problem, they keep exploring {{obd_items}} items with
+      rare clicks. A policy's settings have to be tuned on data shaped like the deployment. The
+      fixed test equals random here: sized for {{obd_items}} items it would need {{fixed_test_rounds_obd}}
+      rounds before committing, and the replay keeps about {{obd_kept}}.</p>
+    </div>
+    <div class="assumption">
+      <p><strong>What this does not say.</strong> That the simulator is right at
+      {{horizon}} sends. The replay checks the ranking over the first {{ranking_rounds}}, and
+      its interval is over orderings of the same customers, not over new ones.</p>
+    </div>
+  </section>
+
+  <section class="section" id="burden">
+    <h2>Who pays for the learning?</h2>
+    <p class="section-lead">
+      Learning means sometimes sending a customer an email the policy suspects is worse, to
+      find out. The
+      <span class="term" tabindex="0" data-note="Burden ratio: a segment's share of the visits lost, divided by its share of the customers. 1.0 is a fair share; 1.2 means the segment carries 20% more than its share.">burden ratio</span>
+      sets each segment's share of the lost visits against its share of the customers, so 1.0
+      is a fair share. The segments are ones the data records, such as zip code type and new or
+      returning customers, not protected groups.
+    </p>
+    <div class="seg model-switch" role="group" aria-label="Outcome model"></div>
+    <figure class="chart-figure">
+      <div id="burden-chart" class="chart"></div>
+      <p class="readout" id="burden-readout">Point at a policy to read the rural burden.</p>
+      <figcaption>Rural customers' burden ratio under each policy, with its 95% interval; the
+      dashed line is a fair share.</figcaption>
+    </figure>
+    <div class="verdict">
+      <p><strong>Rural customers, {{rural_share}} of the list, carry {{rural_lts_lgb_excess}}
+      more than their share under linear Thompson sampling, and up to
+      {{rural_linucb_log_excess}} more under LinUCB.</strong> A contextual learner learns the
+      smallest segment last. The policies that ignore context push the cost the other way, onto
+      suburban customers, because they send everyone the email that suits the largest
+      segment.</p>
+    </div>
+
+    <h3>Three fixes, and each made it worse</h3>
+    <p>Three ways to protect rural customers were run for linear Thompson sampling, each with
+    its settings fixed before its runs: a cap that stops the learner exploring on a segment
+    over its share, one model per zip code type, and a floor that forces extra exploration on a
+    segment over its share.</p>
+    <figure class="chart-figure">
+      <div id="fixes-chart" class="chart"></div>
+      <p class="readout" id="fixes-readout">Point at a fix to read what it cost.</p>
+      <figcaption>Rural burden ratio under each fix, with its 95% interval, and the visits it
+      cost against the plain policy on the same runs.</figcaption>
+    </figure>
+    <div class="verdict">
+      <p><strong>Nothing tried lowered the rural share.</strong> The caps cost
+      {{cap_cost_low}} to {{cap_cost_high}} visits and the remedies {{remedy_cost_low}} to
+      {{remedy_cost_high}}, and every one raised the rural burden. The burden comes from
+      learning the smallest segment too little. The cap withholds the very exploration that
+      would teach the learner about rural customers; a rural-only model learns from
+      {{rural_share}} of the customers alone; and the floor keeps itself switched on, because
+      forced exploration is lost visits in that segment. Under LinUCB the cap
+      {{linucb_cap_effect}}, since LinUCB has no random exploration to withhold. The plain
+      shared model was the best for rural customers as well as for everyone.</p>
+    </div>
+    <div class="assumption">
+      <p><strong>What this does not say.</strong> That the cap or the floor could run as built.
+      Both read lost visits that the simulator knows exactly and a deployment would have to
+      estimate. And the simulator underpredicts rural visit rates, so the rural figures are the
+      first to check against a real deployment.</p>
+    </div>
+  </section>
+
+  <section class="section" id="shifts">
+    <h2>When the message stops working</h2>
+    <p class="section-lead">
+      Messages tire. Here the men's email loses {{fatigue_fraction}} of its effect over
+      {{fatigue_window}} sends from send {{fatigue_start}}, on a schedule drawn from a fixed
+      seed and locked by its hash before any policy ran. The question is how long each policy
+      keeps sending it to the customers for whom it is no longer the best.
+    </p>
+    <div class="seg model-switch" role="group" aria-label="Outcome model"></div>
+    <figure class="chart-figure">
+      <div id="shift-chart" class="chart"></div>
+      <p class="readout" id="shift-readout">Point at a policy to read its lag.</p>
+      <figcaption>Sends from the start of the decline until most of the affected customers get
+      the new best email: the median over the runs where that happened, with its 95% interval,
+      and the share of runs where it never did before the next shift.</figcaption>
+    </figure>
+    <div class="verdict">
+      <p><strong>A change detector notices first, in about {{lag_fatigue_cd_lgb}} sends, with
+      a false alarm about once every {{alarm_every_cd_lgb}} quiet sends. Plain Thompson
+      sampling never notices.</strong> Part of that lag is the decline itself, which takes
+      {{fatigue_window}} sends. Yet over the whole run, linear Thompson sampling, which forgets
+      nothing but knows who the customer is, loses the fewest visits ({{shift_regret_lts_lgb}}
+      and {{shift_regret_lts_log}}, against {{shift_regret_cd_lgb}} and
+      {{shift_regret_cd_log}} for the change detector). On this data knowing the customer is
+      worth more than noticing quickly; a policy that does both was not run.</p>
+    </div>
+    <div class="assumption">
+      <p><strong>A caution about the second shift.</strong> The schedule also swaps the
+      {{swap_segment}} segment's two best emails at send {{swap_start}}, and that swap turned
+      out to undo the fatigue for those customers. A policy that never left the men's email was
+      right again at once, which is why plain Thompson sampling shows a lag of only
+      {{lag_swap_ts_lgb}} sends there. The schedule was locked, so it stands as drawn, and the
+      repository reports the swap with this caution.</p>
+    </div>
+    <details class="disclose">
+      <summary>For the technical reader: how lag is counted, and the forgetting policies</summary>
+      <p>Lag counts only the customers whose best email the shift changes, until more than half
+      of their last 200 decisions go to the new best. A run that never gets there before the
+      next shift is censored: left out of the median and counted. The forgetting policies are
+      discounted Thompson sampling, sliding-window UCB, and Thompson sampling with a
+      Page-Hinkley change detector, each run as one copy per zip code type; their settings were
+      tuned on a separate schedule drawn from a different seed. Linear Thompson sampling runs
+      alongside as the reference: it was censored on {{lag_fatigue_lts_lgb_censored}} of runs
+      for the fatigue.</p>
+    </details>
+  </section>
+
+  <section class="section" id="gate">
+    <h2>Would a release gate sign it off?</h2>
+    <p class="section-lead">
+      Project 03's release gate decides whether a candidate can replace what is running, on
+      paired outcomes and a margin fixed in advance. Here it asks whether each learner's visit
+      rate is no more than {{gate_margin}} percentage points below the fixed test's, on
+      {{gate_rounds}} customer contacts from each of {{n_seeds}} runs, learning period and
+      all.
+    </p>
+    <figure class="chart-figure">
+      <div id="gate-chart" class="chart"></div>
+      <p class="readout" id="gate-readout">Point at a row to read the difference.</p>
+      <div class="legend" id="gate-legend"></div>
+      <figcaption>Each learner's visit rate minus the fixed test's, in percentage points. The
+      gate's own interval treats every contact as independent; the interval over runs does
+      not, and is the honest one. Right of the dashed margin, the gate passes.</figcaption>
+    </figure>
+    <div class="verdict">
+      <p><strong>Both learners {{gate_all_pass}} under both outcome models, and both are ahead
+      of the fixed test, with intervals that stay above zero.</strong> Linear Thompson sampling is {{gate_lts_lgb}} and
+      {{gate_lts_log}} points ahead; Thompson sampling {{gate_ts_lgb}} and {{gate_ts_log}}. The
+      decisions are records <code>{{gate_record_lts}}</code> and
+      <code>{{gate_record_ts}}</code> in the repository's gate ledger, which names each input
+      file by its SHA-256.</p>
+    </div>
+  </section>
+
+  <section class="section" id="loop">
+    <h2>Fast enough to sit in a send pipeline?</h2>
+    <p class="section-lead">
+      The loop that would run this live is a small web service over Redis. Each request gets
+      back a message and the probability it had of being chosen; both are logged, and the
+      response is joined to its decision when it arrives. Measured on a rented
+      machine ({{bench_machine}}), with the client on the same machine.
+    </p>
+    <div class="headline">
+      <div class="stat up"><span class="figure">{{bench1_decide_p50}} ms</span><span class="caption">median decision, one client at a time</span><span class="range">95% interval {{bench1_decide_p50_ci}} ms; slowest 1% {{bench1_decide_p99}} ms</span></div>
+      <div class="stat"><span class="figure">{{bench16_decide_p50}} ms</span><span class="caption">median decision, 16 clients at once</span><span class="range">95% interval {{bench16_decide_p50_ci}} ms; slowest 1% {{bench16_decide_p99}} ms</span></div>
+      <div class="stat up"><span class="figure">{{bench_lost}} of {{bench_sent}}</span><span class="caption">responses lost between sending and logging</span><span class="range">every decision carried its probability</span></div>
+    </div>
+    <figure class="chart-figure">
+      <dl class="record">
+        <div><dt>decision_id</dt><dd>joins the response to the decision later</dd></div>
+        <div><dt>action</dt><dd>the email sent</dd></div>
+        <div><dt>propensity</dt><dd>the probability it had of being chosen</dd></div>
+        <div><dt>probabilities</dt><dd>every email's probability, so any other policy can be scored from the log</dd></div>
+        <div><dt>version</dt><dd>the statistics the decision used, so it can be recomputed</dd></div>
+      </dl>
+      <figcaption>What every decision returns and logs. The random draw behind each decision
+      is seeded by its id, so the log is enough to reproduce it.</figcaption>
+    </figure>
+    <div class="verdict">
+      <p><strong>About {{bench1_decide_p50}} ms a decision for one client, and no response
+      lost.</strong> Under 16 clients the median rises to {{bench16_decide_p50}} ms and
+      throughput falls from {{bench1_rate}} to {{bench16_rate}} decisions a second, because
+      every response updates one Redis key and simultaneous updates retry against each other.
+      A loop at volume would apply responses in batches from the log.</p>
+    </div>
+    <div class="assumption">
+      <p><strong>What this does not say.</strong> How it behaves in production. It is one
+      worker on one machine with the client beside it, priced at {{bench_price}} an hour on
+      {{bench_price_date}}, not a load test.</p>
+    </div>
+  </section>
+
+  <section class="section" id="sealed">
+    <h2>Locked before it was scored</h2>
+    <p class="section-lead">
+      Four things were fixed before the results they constrain existed, so a reader can check
+      that none was adjusted afterwards.
+    </p>
+    <ul class="checks">
+      <li><strong>The estimator settings.</strong> <code>manifests/ope-seal.json</code>, SHA-256
+      <code class="hash">{{ope_seal}}</code>. The loader refuses the Thompson sampling clicks
+      unless the file matches; <code>uv run fairshare ope verify-seal</code> checks it.</li>
+      <li><strong>The shift schedule.</strong> Drawn from seed {{schedule_seed}}, SHA-256
+      <code class="hash">{{schedule_hash}}</code> in <code>manifests/shift-schedule.sha256</code>.
+      Every shift run checks it before it starts.</li>
+      <li><strong>The gate's margin.</strong> {{gate_margin}} points, in the code before the gate
+      runs, and recorded in each ledger record.</li>
+      <li><strong>The seeds.</strong> Tuning and reporting seeds never overlap, and the code
+      refuses a sweep on a reporting seed.</li>
+    </ul>
+  </section>
+
+  <section class="section" id="rejected">
+    <h2>What did not work</h2>
+    <p class="section-lead">
+      Each of these was built, run and dropped on the evidence. The full log, with every
+      number, is <a href="https://github.com/Peter-A-P/contextual-bandits/blob/main/docs/rejected.md">docs/rejected.md</a>.
+    </p>
+    <div class="cards">
+      <article class="card-note"><h3>A cap on each segment's cost</h3><p>Expected to even out the burden cheaply. It cost {{cap_cost_low}} to {{cap_cost_high}} visits and raised the rural burden from {{rural_lts_lgb}} to about {{fix_capped_10_lgb_rural}}.</p></article>
+      <article class="card-note"><h3>One model per zip code type</h3><p>Expected to give rural customers a model of their own. It learned from {{rural_share}} of the data alone, cost {{fix_by_zip_lgb_cost}} visits and raised the rural burden to {{fix_by_zip_lgb_rural}}.</p></article>
+      <article class="card-note"><h3>A floor of forced exploration</h3><p>Expected to teach the learner about rural customers. The trigger fed itself, and the floors cost {{fix_floor_005_lgb_cost}} and {{fix_floor_02_lgb_cost}} visits.</p></article>
+      <article class="card-note"><h3>Project 01's model settings</h3><p>Reused for the simulator's outcome model. Out of fold they predicted visits worse than the base rate, so the simulator uses smaller, slower trees chosen on calibration alone.</p></article>
+      <article class="card-note"><h3>The crossover as first defined</h3><p>The round from which a learner stays ahead of the test. The test's even split put every learner ahead from {{grid}} sends, so the measure now runs both ways.</p></article>
+      <article class="card-note"><h3>The first tuning grid for shifts</h3><p>Two of its three choices landed on the grid's edge. The grid was widened and the tuning rerun, and the reporting runs begun under it were discarded.</p></article>
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <h2>What this does not do</h2>
+    <p class="section-lead">
+      The data is public and the main measurements are simulated, which bounds what the numbers
+      can claim.
+    </p>
+    <ul class="checks">
+      <li><strong>It sends nothing to anyone.</strong> The email data is a published 2008 retail
+      test and the recommendations a published log. Lost visits, the burden and the shifts are
+      measured on a simulator, which is why every simulator number comes under two outcome
+      models and is checked against a replay on real responses.</li>
+      <li><strong>It makes no claim about discrimination.</strong> The segments are zip code
+      type and new or returning customers, not protected groups.</li>
+      <li><strong>Its settings were tuned on email.</strong> That is why the policies do worse
+      than they could on the Open Bandit Dataset, whose replay runs on {{obd_seeds}} seeds where
+      the simulator runs on {{n_seeds}}.</li>
+      <li><strong>Its latency is one worker on one machine,</strong> not a production load
+      test.</li>
+      <li><strong>It does not write messages with a language model.</strong> A simulator cannot
+      say how a person would answer text it has never seen, so generated messages are left out
+      on purpose.</li>
+    </ul>
+  </section>
+
+  <section class="section" id="engineering">
+    <h2>How it is engineered</h2>
+    <p class="section-lead">
+      The code is typed and tested and the pipeline is automated, so anyone can regenerate the
+      numbers on this page from the repository.
+    </p>
+    <div class="headline">
+      <div class="stat"><span class="figure">{{tests}}</span><span class="caption">automated tests, including the estimators against a closed form, the seal, the replay on a toy log, a propensity on every decision and the shift schedule's hash</span></div>
+      <div class="stat"><span class="figure">{{code_lines}}</span><span class="caption">lines of typed Python, strict type checking and linting clean on every push</span></div>
+      <div class="stat"><span class="figure">1</span><span class="caption">command to rebuild every table in the README and every number on this page</span></div>
+    </div>
+    <ul class="chips" aria-label="Tools and techniques">
+      <li>Contextual bandits</li><li>Thompson sampling</li><li>Linear Thompson sampling</li><li>LinUCB</li><li>Neural-linear bandits</li><li>Vowpal Wabbit</li><li>Off-policy evaluation</li><li>IPS, DR, Switch-DR, DR-OS</li><li>Open Bandit Dataset</li><li>Replay evaluation</li><li>Semi-synthetic simulation</li><li>LightGBM</li><li>Non-stationary bandits</li><li>Change detection</li><li>Ray</li><li>Ray Tune and Optuna</li><li>FastAPI</li><li>Redis</li><li>Docker</li><li>AWS spot instances</li><li>Bootstrap intervals</li><li>Python 3.13</li><li>mypy --strict</li><li>pytest</li>
+    </ul>
+    <details class="disclose">
+      <summary>For the technical reader: the choices that are easy to get wrong</summary>
+      <ul>
+        <li><strong>A propensity on every decision.</strong> A policy that cannot state the
+        probability of its choice does not implement the interface, so every log can be
+        evaluated later.</li>
+        <li><strong>Paired seeds.</strong> On a seed, every policy meets the same customers and
+        the same luck, so a difference between two policies is paired and its interval
+        narrow.</li>
+        <li><strong>Tuning and reporting seeds kept apart</strong> by the code, not by
+        convention.</li>
+        <li><strong>Two outcome models for every simulator number,</strong> and the ranking
+        checked against a replay on real responses, so a simulator artefact shows.</li>
+        <li><strong>The gate's interval checked against one over runs,</strong> because
+        contacts within a run share the policy's state and are not independent.</li>
+        <li><strong>Every timed number from a named, rented machine</strong> with its price and
+        the price's date, never from a laptop.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="section" id="built">
+    <h2>How this was built</h2>
+    <!-- TODO(peter): add a sentence or two on why this problem, and what you knew before the
+         data that you then checked. Not invented: asked for 2026-11-09. -->
+    <p>I designed this project and made the calls in it. I set a learning policy against the
+    fixed A/B test it would replace, rather than against random sending. I had the estimator
+    settings and the shift schedule locked before the answers they would be scored on could be
+    read, the cost of learning reported segment by segment, and the cap that made that cost
+    worse published as a result.</p>
+    <p>
+      I used an AI coding assistant (Claude Code) for implementation and drafting, which is now
+      standard practice in software, data science and machine learning work. Every number on
+      this page can be reproduced from <a href="https://github.com/Peter-A-P/contextual-bandits">the repository</a>.
+    </p>
+    <p>The email data is read exactly as project 01, <a href="https://targeting.peterparker.ca">Spend It Where It Changes the Outcome</a>,
+    reads it, through its published package; the paired comparison runs through project 03,
+    <a href="https://gate.peterparker.ca">AI Release Gate</a>, from its own repository.</p>
+    <details class="disclose">
+      <summary>Glossary</summary>
+      <dl class="glossary">
+        <dt>A/B test</dt><dd>Sending each version of a message to a random, equal share of people, then picking the winner and sending it to everyone.</dd>
+        <dt>Contextual bandit</dt><dd>A policy that chooses a message for each person from what it knows about them, and learns from each response which message suits whom.</dd>
+        <dt>Thompson sampling</dt><dd>A learning policy that sends each message with the probability that it is the best one, given the responses so far. Linear Thompson sampling does the same with a model of the customer.</dd>
+        <dt>LinUCB</dt><dd>A contextual policy that always sends the message with the highest optimistic score, where the optimism shrinks as it learns.</dd>
+        <dt>Regret</dt><dd>The visits a policy loses against sending every customer the email that is best for them.</dd>
+        <dt>Propensity</dt><dd>The probability a policy had of making the choice it made. Logging it is what lets any other policy be scored from the same log later.</dd>
+        <dt>Off-policy evaluation</dt><dd>Estimating how a new policy would have done from the log of decisions another policy made. IPS, DR and the rest are different ways of doing it.</dd>
+        <dt>Outcome model</dt><dd>The model inside the simulator that gives each customer a chance of visiting under each email. Two different ones are used, so a result that depends on one shows.</dd>
+        <dt>Replay</dt><dd>Scoring a policy on a randomised experiment by keeping only the people whose random message matches the one the policy would have chosen.</dd>
+        <dt>Rank correlation</dt><dd>How closely two rankings agree, from -1 (reversed) to +1 (identical).</dd>
+        <dt>Burden ratio</dt><dd>A segment's share of the lost visits over its share of the customers; 1.0 is a fair share.</dd>
+        <dt>Detection lag</dt><dd>How many sends after a change a policy takes to move most of the affected customers to the new best message.</dd>
+        <dt>Censored</dt><dd>A run where the policy never got there before the next change. It is counted, not averaged in.</dd>
+        <dt>SHA-256</dt><dd>A fingerprint of a file. Change one character and the fingerprint changes completely.</dd>
+        <dt>95% interval</dt><dd>The range the measured value would fall in about 95 times out of 100 if the whole experiment were rerun; here from a bootstrap, which reruns it by resampling.</dd>
+        <dt>Non-inferiority margin</dt><dd>How much worse than the current approach a candidate is allowed to be and still pass, fixed before the comparison.</dd>
+      </dl>
+    </details>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <p>
+      Source, methods and the full results:
+      <a href="https://github.com/Peter-A-P/contextual-bandits">github.com/Peter-A-P/contextual-bandits</a>.
+    </p>
+    <ul>
+      <li>Data: Kevin Hillstrom's MineThatData email experiment (2008); the Open Bandit Dataset, ZOZO, Inc., CC BY 4.0, read and never redistributed</li>
+      <li>Type: Newsreader and Inter, SIL Open Font License, served from this host</li>
+      <li>Results of {{built}}, commit {{version}}</li>
+    </ul>
+  </div>
+</footer>
+<script src="app.js?v={{version}}"></script>
+</body>
+</html>

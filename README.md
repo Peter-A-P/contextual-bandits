@@ -456,6 +456,10 @@ Hillstrom gives exact regret, the burden by segment and the sealed shifts. The d
 seals, the cap and the cost arithmetic are in [PLAN.md](PLAN.md); the figures are in
 [docs/architecture.md](docs/architecture.md).
 
+The results site's pages are in [web/](web/). `fairshare report` writes their numbers
+(`results/site-values.json`) and chart series (`web/data.json`) from the same `results/` as
+the tables above, and refuses a page that asks for a number it does not compute.
+
 ## Part of a portfolio
 
 One of twenty projects on [peterparker.ca](https://peterparker.ca), each of which ends in a

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1236" height="908" viewBox="0 0 1236 908" role="img" aria-label="The Open Bandit Dataset and the Hillstrom email experiment are fetched with checksums and their licences quoted; the estimator settings are sealed before the on-policy truth is read; every policy sits behind one interface that records a propensity with each decision; the replay, the simulator and the off-policy estimators produce outcomes that one evaluator bootstraps; sweeps run on a rented Linux spot instance with a watchdog; the gate, the report and the static site follow." font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1236" height="908" viewBox="0 0 1236 908" role="img" aria-label="The Open Bandit Dataset and the Hillstrom email experiment are fetched with checksums and their licences quoted; the estimator settings are sealed before the on-policy truth is read; every policy sits behind one interface that records a propensity with each decision; the replay, the simulator and the off-policy estimators produce outcomes that one evaluator bootstraps; sweeps run on a rented Linux spot instance with a watchdog; the online loop, the 03 gate, the report and the site follow." font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#14201E"/></marker><marker id="arrow-accent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#0E6E60"/></marker><marker id="arrow-signal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#A64C1C"/></marker><marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M 1 1 L 9 5 L 1 9 z" fill="#5C6B67"/></marker></defs>
 <rect width="1236" height="908" fill="#FFFFFF"/>
 <text x="28" y="42" font-size="16" font-weight="700" fill="#14201E">The system: two public experiments in, one policy interface, sealed evaluation out</text>
@@ -36,11 +36,11 @@
 <rect x="468.0" y="298.0" width="5" height="80.0" rx="2" fill="#0E6E60"/>
 <text x="618.0" y="319.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">One policy interface</text>
 <text x="618.0" y="335.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">act gives action and propensity;</text>
-<text x="618.0" y="351.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">TS, LinUCB, neural, VW, capped</text>
+<text x="618.0" y="351.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">TS, LinUCB, neural, VW, forgetting</text>
 <text x="618.0" y="368.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.policies</text>
 <rect x="908.0" y="298.0" width="300.0" height="80.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
 <text x="1058.0" y="319.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Rented Linux spot instance</text>
-<text x="1058.0" y="335.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Ray Tune, Optuna, 200 seeds;</text>
+<text x="1058.0" y="335.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Ray, Optuna, 200 seeds;</text>
 <text x="1058.0" y="351.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">idle watchdog</text>
 <text x="1058.0" y="368.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.sweep</text>
 <rect x="468.0" y="418.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
@@ -62,14 +62,15 @@
 <text x="178.0" y="695.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">FastAPI and Redis; propensity log;</text>
 <text x="178.0" y="711.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">reward join; latency</text>
 <text x="178.0" y="728.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.online</text>
-<rect x="908.0" y="666.0" width="300.0" height="64.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
-<text x="1058.0" y="694.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The 03 gate</text>
-<text x="1058.0" y="710.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">paired comparisons, delta stated</text>
+<rect x="908.0" y="665.0" width="300.0" height="66.0" rx="4" fill="#F2F4F3" stroke="#5C6B67" stroke-width="1.1" stroke-dasharray="5 3"/>
+<text x="1058.0" y="686.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">The 03 gate</text>
+<text x="1058.0" y="702.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">paired by seed and round;</text>
+<text x="1058.0" y="718.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">margin fixed first</text>
 <rect x="468.0" y="778.0" width="300.0" height="80.0" rx="4" fill="#FFFFFF" stroke="#14201E" stroke-width="1.1"/>
 <text x="618.0" y="799.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">Report and site</text>
-<text x="618.0" y="815.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">tables, figures;</text>
-<text x="618.0" y="831.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">bandits.peterparker.ca</text>
-<text x="618.0" y="848.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.report, fairshare.site</text>
+<text x="618.0" y="815.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">README tables, figures,</text>
+<text x="618.0" y="831.0" font-size="13" font-weight="500" text-anchor="middle" fill="#14201E">the site&#x27;s numbers</text>
+<text x="618.0" y="848.0" font-size="11" font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" text-anchor="middle" fill="#5C6B67">fairshare.report</text>
 <rect x="146.7" y="148.0" width="62.7" height="20.0" rx="3" fill="#FFFFFF"/>
 <text x="178.0" y="160.0" font-size="12" text-anchor="middle" fill="#14201E">logs, CSV</text>
 <rect x="374.3" y="208.0" width="47.3" height="20.0" rx="3" fill="#FFFFFF"/>
