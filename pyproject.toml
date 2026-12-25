@@ -7,6 +7,8 @@ name = "fairshare"
 version = "0.0.1"
 description = "Contextual bandits measured: regret against a fixed A/B test, off-policy estimator error against on-policy truth, who pays for exploration, and detection lag after sealed shifts"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 # 3.13 because itx v0.1.0 declares >=3.13,<3.14 and Hillstrom's URL, checksum and schema
 # are imported from it; Vowpal Wabbit ships 3.13 wheels from 9.11.7 (PLAN.md section 3.1).
 requires-python = ">=3.13,<3.14"

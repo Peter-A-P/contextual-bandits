@@ -1,6 +1,7 @@
 """The report replaces only what sits between its markers, and refuses mixed seals."""
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -297,7 +298,7 @@ def test_the_gate_table_reads_the_ledger_and_widens_by_seed(tmp_path):
 
     from fairshare.report.sim_tables import gate_table
 
-    def run(seed, hits):
+    def run(seed: int, hits: int) -> dict[str, Any]:
         return {"seed": seed, "visits": [1] * hits + [0] * (10 - hits)}
 
     runs = {

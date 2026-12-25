@@ -460,6 +460,36 @@ The results site's pages are in [web/](web/). `fairshare report` writes their nu
 (`results/site-values.json`) and chart series (`web/data.json`) from the same `results/` as
 the tables above, and refuses a page that asks for a number it does not compute.
 
+## Running it
+
+Python 3.13 and [uv](https://docs.astral.sh/uv/). The per-seed results are committed, so the
+tables, the figure and the site's numbers rebuild from the repository alone, with no download:
+
+```
+uv sync --all-groups --all-extras
+uv run fairshare report
+uv run fairshare ope verify-seal
+uv run pytest
+```
+
+To rerun the measurements, fetch the data first; each file is checked against its committed
+checksum and nothing raw is in this repository. The download and its Parquet copy take
+about 0.7 GB.
+
+```
+uv run fairshare data fetch
+uv run fairshare data convert
+uv run fairshare ope run
+uv run pytest --run-slow
+```
+
+The simulator, replay, shift and gate runs (`fairshare sweep run`, `shifts run`, `gate run`)
+were made on a rented Linux machine, and so was the latency measurement; the machine, its spend
+controls and its scripts are in [docs/machines.md](docs/machines.md).
+
+The code is under the MIT licence ([LICENSE](LICENSE)). It does not reach the datasets, which
+keep their own terms, quoted in [docs/data.md](docs/data.md).
+
 ## Part of a portfolio
 
 One of twenty projects on [peterparker.ca](https://peterparker.ca), each of which ends in a

@@ -6,7 +6,9 @@ Bandit Dataset and on the Hillstrom email experiment; regret and the crossover w
 A/B test, off-policy estimator error against on-policy truth, the burden of exploration by
 customer segment with a capped policy and its cost, and detection lag after sealed regime
 shifts. The plan is in [PLAN.md](PLAN.md); the diagrams in
-[docs/architecture.md](docs/architecture.md). Status: plan approved 2026-11-07; week 1 under way.
+[docs/architecture.md](docs/architecture.md). Status: every measurement done
+and the results site built (2026-11-09); left to do: the site live, the repository public,
+`v0.1.0`.
 
 ## Read first
 

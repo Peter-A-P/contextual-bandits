@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from fairshare.policies.base import Policy
 from fairshare.policies.nonstationary import (
     ChangeDetectThompson,
     DiscountedThompson,
@@ -14,7 +15,9 @@ from fairshare.policies.thompson import BernoulliThompson
 X = np.zeros(1)
 
 
-def _switching_run(policy, n=6_000, switch=3_000, seed=0):
+def _switching_run(
+    policy: Policy, n: int = 6_000, switch: int = 3_000, seed: int = 0
+) -> np.ndarray:
     """Arm 0 pays 0.6 then 0.1; arm 1 pays 0.3. Return the last 1,000 actions."""
     rng = np.random.default_rng(seed)
     actions = []

@@ -1,5 +1,7 @@
 """Detection lag on hand-built runs whose answer is known."""
 
+from typing import Any
+
 import numpy as np
 
 from fairshare.eval.lag import alarms_in, detection_lag, global_rounds
@@ -45,7 +47,7 @@ def test_alarms_map_to_the_runs_rounds_and_count_by_period():
 def test_over_seeds_the_median_ignores_censored_runs_and_counts_them():
     from fairshare.eval.lag import lag_over_seeds
 
-    lags = [
+    lags: list[dict[str, Any]] = [
         {"lag": 100, "censored": False},
         {"lag": 300, "censored": False},
         {"lag": None, "censored": True},

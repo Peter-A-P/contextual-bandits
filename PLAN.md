@@ -1,6 +1,7 @@
 # Plan: Learn Which Message Works, While Sending It
 
-**Written:** 2026-11-07, before the first line of code. **Status:** approved 2026-11-07; week 1 under way.
+**Written:** 2026-11-07, before the first line of code. **Status:** approved 2026-11-07; every measurement
+done and the results site built 2026-11-09; the release (section 11) is what is left.
 **Build:** four weeks of evenings and weekends plus one of slack; the weeks in section 6 are
 relative, not dated, and start when the plan is approved. **Package:** `fairshare`
 (provisional, section 13). **Repository:** `contextual-bandits`.
@@ -389,15 +390,15 @@ posterior has narrowed. Whichever produces the clearest evidence becomes `docs/r
 - [x] OBD (three campaigns, both policies) and three-arm Hillstrom fetched by loaders with checksums, counts checked, licences quoted in `docs/data.md`, the 2026-11-07 checks recorded
 - [x] The closed-form estimator test passing; seven estimators; the seal committed before the truth was read, its hash in the README
 - [x] The estimator-error table per campaign with intervals, and the cost-of-choice chart
-- [ ] Every policy behind one interface, every decision with its propensity, the propensity test passing
-- [ ] Regret at three horizons on the simulator under both outcome models, 200 seeds, intervals; replay reward on Hillstrom and on OBD's uniform logs; the simulator-against-replay ranking check
-- [ ] The crossover against a fixed A/B test sized for power, per policy, with intervals
-- [ ] The burden ratio by segment for every policy; caps at 1.5, 1.25 and 1.0 with the cost of each and the final policy quality per segment
-- [ ] The sealed shift schedule with its hash test; detection lag, regret in the window and false alarms per non-stationary policy
-- [ ] The online loop with propensity logging and the reward join; its latency on a named rented machine
-- [ ] The 03 gate's paired comparisons
+- [x] Every policy behind one interface, every decision with its propensity, the propensity test passing
+- [x] Regret at three horizons on the simulator under both outcome models, 200 seeds, intervals; replay reward on Hillstrom and on OBD's uniform logs; the simulator-against-replay ranking check
+- [x] The crossover against a fixed A/B test sized for power, per policy, with intervals
+- [x] The burden ratio by segment for every policy; caps at 1.5, 1.25 and 1.0 with the cost of each and the final policy quality per segment
+- [x] The sealed shift schedule with its hash test; detection lag, regret in the window and false alarms per non-stationary policy
+- [x] The online loop with propensity logging and the reward join; its latency on a named rented machine
+- [x] The 03 gate's paired comparisons
 - [ ] The static site live with the regret, burden and estimator-error figures
-- [ ] One rejected approach documented with evidence (`docs/rejected.md`)
+- [x] One rejected approach documented with evidence (`docs/rejected.md`)
 - [ ] Repository public, `v0.1.0` tagged, the status flip logged on peterparker.ca
 
 ## 12. Deferred
