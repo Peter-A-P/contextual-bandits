@@ -7,8 +7,8 @@ A/B test, off-policy estimator error against on-policy truth, the burden of expl
 customer segment with a capped policy and its cost, and detection lag after sealed regime
 shifts. The plan is in [PLAN.md](PLAN.md); the diagrams in
 [docs/architecture.md](docs/architecture.md). Status: every measurement done
-and the results site built (2026-11-09); left to do: the site live, the repository public,
-`v0.1.0`.
+and the results site built (2026-11-09), the title settled and the repository public
+(2026-12-25); left to do: the site live, `v0.1.0`.
 
 ## Read first
 

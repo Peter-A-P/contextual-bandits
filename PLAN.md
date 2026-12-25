@@ -1,10 +1,11 @@
 # Plan: Learn Which Message Works, While Sending It
 
 **Written:** 2026-11-07, before the first line of code. **Status:** approved 2026-11-07; every measurement
-done and the results site built 2026-11-09; the release (section 11) is what is left.
+done and the results site built 2026-11-09; the title
+settled and the repository public 2026-12-25; the site live and `v0.1.0` (section 11) are what is left.
 **Build:** four weeks of evenings and weekends plus one of slack; the weeks in section 6 are
 relative, not dated, and start when the plan is approved. **Package:** `fairshare`
-(provisional, section 13). **Repository:** `contextual-bandits`.
+(section 13). **Repository:** `contextual-bandits`.
 **Fed by:** 01 (the Hillstrom source, its checksum and schema, the known-propensity
 discipline, and the uplift framing: 01 decides who to treat, this decides what to send), 03
 (the gate runs the paired comparisons, with intervals from 02's conventions), 09 (the sealed
@@ -414,9 +415,10 @@ posterior has narrowed. Whichever produces the clearest evidence becomes `docs/r
 
 ## 13. Name
 
-Working title: **Learn Which Message Works, While Sending It**, from the portfolio's reserve
-list of 2026-10-31. It names the outcome and the mechanism; it does not yet carry a
-magnitude or the who-pays finding, and the portfolio's naming test has not been run on it. Repository `contextual-bandits` (searchable, plain). Package
-`fairshare` (provisional; it names the cap, which is the part of the project nobody else
-publishes beside a regret curve), demo `bandits.peterparker.ca` (provisional). If the name
-changes, the package and demo names are reconsidered together.
+**Learn Which Message Works, While Sending It**, from the portfolio's reserve list of
+2026-10-31; a working title until Peter kept it as final on 2026-12-25. It names the outcome
+and the mechanism. It does not carry a magnitude or the who-pays finding, and the portfolio's
+naming test was not run on it. Repository `contextual-bandits` (searchable, plain). Package
+`fairshare` (it names the cap, which is the part of the project nobody else publishes beside
+a regret curve), demo `bandits.peterparker.ca`. The package and demo names were provisional
+only in case the title changed, so they stay too.
