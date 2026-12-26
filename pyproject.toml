@@ -74,6 +74,8 @@ packages = ["src/fairshare"]
 line-length = 96
 target-version = "py313"
 src = ["src", "tests"]
+# The portfolio's shared site builder, copied, not restyled, so it still compares with the original.
+extend-exclude = ["tools/site.py"]
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "N", "UP", "B", "A", "C4", "PT", "SIM", "PTH", "RUF", "ANN", "D"]
