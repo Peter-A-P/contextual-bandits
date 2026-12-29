@@ -42,7 +42,7 @@ gh variable set SITE --body on --repo Peter-A-P/contextual-bandits
 While `SITE` is anything but `on`, the workflow skips. To publish without a change:
 `gh workflow run site.yml --repo Peter-A-P/contextual-bandits`.
 
-## 3. The DNS record, at Cloudflare (by hand, to do)
+## 3. The DNS record, at Cloudflare (by hand, done 2026-12-29)
 
 In the Cloudflare dashboard, `peterparker.ca`, **DNS**, **Records**, **Add record**:
 
@@ -57,6 +57,10 @@ validate it or issue the certificate. Then:
 az staticwebapp hostname set --name bandits-peterparker-ca --resource-group rg-portfolio-2 `
   --hostname bandits.peterparker.ca --subscription "PAP-POCs 2"
 ```
+
+Azure issues and renews the certificate itself. Right after the address was added, some of its
+servers still sent the default certificate, so requests failed on and off until the new one
+had reached them all.
 
 ## 4. Check it
 

@@ -9,6 +9,8 @@ truth is known, which customer segments pay for the exploration and what it cost
 share, and how long each policy takes to notice that the message that worked has stopped
 working.
 
+The results, as a site: [bandits.peterparker.ca](https://bandits.peterparker.ca).
+
 Most bandit write-ups stop at a regret curve. This one adds the three things a team deciding
 whether to run one needs to know: whether the offline estimate it will be shown before launch
 can be trusted, whether the learning cost lands on one group of people, and how long the

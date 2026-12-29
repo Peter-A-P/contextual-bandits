@@ -1,8 +1,8 @@
 # Plan: Learn Which Message Works, While Sending It
 
 **Written:** 2026-11-07, before the first line of code. **Status:** approved 2026-11-07; every measurement
-done and the results site built 2026-11-09; the title
-settled and the repository public 2026-12-25; the site live and `v0.1.0` (section 11) are what is left.
+done and the results site built 2026-11-09; the title settled and the repository public
+2026-12-25; the site live at bandits.peterparker.ca 2026-12-29; `v0.1.0` (section 11) is what is left.
 **Build:** four weeks of evenings and weekends plus one of slack; the weeks in section 6 are
 relative, not dated, and start when the plan is approved. **Package:** `fairshare`
 (section 13). **Repository:** `contextual-bandits`.
@@ -398,7 +398,7 @@ posterior has narrowed. Whichever produces the clearest evidence becomes `docs/r
 - [x] The sealed shift schedule with its hash test; detection lag, regret in the window and false alarms per non-stationary policy
 - [x] The online loop with propensity logging and the reward join; its latency on a named rented machine
 - [x] The 03 gate's paired comparisons
-- [ ] The static site live with the regret, burden and estimator-error figures
+- [x] The static site live with the regret, burden and estimator-error figures
 - [x] One rejected approach documented with evidence (`docs/rejected.md`)
 - [ ] Repository public, `v0.1.0` tagged, the status flip logged on peterparker.ca
 
