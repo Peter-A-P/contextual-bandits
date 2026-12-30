@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fairshare"
-version = "0.0.1"
+version = "0.1.0"
 description = "Contextual bandits measured: regret against a fixed A/B test, off-policy estimator error against on-policy truth, who pays for exploration, and detection lag after sealed shifts"
 readme = "README.md"
 license = "MIT"

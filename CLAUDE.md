@@ -8,7 +8,8 @@ customer segment with a capped policy and its cost, and detection lag after seal
 shifts. The plan is in [PLAN.md](PLAN.md); the diagrams in
 [docs/architecture.md](docs/architecture.md). Status: every measurement done
 and the results site built (2026-11-09), the title settled and the repository public
-(2026-12-25), the site live at bandits.peterparker.ca (2026-12-29); left to do: `v0.1.0`.
+(2026-12-25), the site live at bandits.peterparker.ca and `v0.1.0` released
+(2026-12-29); left to do: the entry on peterparker.ca.
 
 ## Read first
 
