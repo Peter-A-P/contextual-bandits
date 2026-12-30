@@ -906,3 +906,67 @@ p:has(> .term), .section-lead { position: relative; }
 
 /* A full SHA-256 wraps rather than pushing the page sideways. */
 code.hash { word-break: break-all; font-size: 0.8rem; }
+
+/* The front page. The game: three emails, one colour each, and a strip of twenty blocks, one
+   per hundred emails, that shows which email they were. */
+.after-button { display: inline-block; margin: 0.5rem 0 0 0.9rem; font-size: 0.95rem; }
+@media (max-width: 30rem) { .after-button { display: block; margin-left: 0; } }
+.game { margin: 1.2rem 0 0.8rem; padding: 1.2rem 1.3rem 0.6rem; background: var(--paper-soft); border: 1px solid var(--line); border-radius: 6px; }
+.game-status { font-weight: 600; min-height: 1.7em; }
+.game-emails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; margin: 0.4rem 0 1rem; }
+.game-email { padding: 0.9rem 1rem 1rem; background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 4px; }
+.game-email.e1 { border-top-color: var(--warn); }
+.game-email.e2 { border-top-color: var(--alt); }
+.game-email p { margin: 0; }
+.game-name { font-weight: 600; }
+.game-rate { font-family: var(--serif); font-size: 2.3rem; line-height: 1.25; font-variant-numeric: tabular-nums; }
+.game-detail { font-size: 0.84rem; color: var(--ink-faint); min-height: 1.7em; }
+.game-email .button { width: 100%; margin-top: 0.7rem; }
+button.button { font: inherit; font-size: 0.92rem; font-weight: 600; border: 1px solid transparent; cursor: pointer; }
+button.button:disabled { opacity: 0.45; cursor: default; }
+button.button.quiet { background: transparent; color: var(--accent-ink); border-color: var(--line-2); }
+.game-buttons { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.game [hidden] { display: none; }
+.game-track { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; }
+.game-cell { width: 100%; height: 1.6rem; display: block; }
+.cell-empty { fill: var(--line-soft); }
+.cell.e0 { fill: var(--accent); }
+.cell.e1 { fill: var(--warn); }
+.cell.e2 { fill: var(--alt); }
+.game-end { margin-top: 1.4rem; }
+.game-player { display: grid; grid-template-columns: 11.5rem 1fr 7rem; gap: 0.9rem; align-items: center; margin: 0.55rem 0; }
+.game-who { font-weight: 600; font-size: 0.92rem; }
+.game-score { font-variant-numeric: tabular-nums; font-size: 0.92rem; text-align: right; }
+.game-average { font-weight: 600; }
+@media (max-width: 46rem) {
+  .game { padding: 1rem 0.8rem 0.5rem; }
+  .game-emails { gap: 0.5rem; }
+  .game-email { padding: 0.6rem 0.55rem 0.7rem; }
+  .game-rate { font-size: 1.8rem; }
+  .game-detail { min-height: 4.6em; }
+  .game-email .button { padding: 0.5rem 0.3rem; font-size: 0.84rem; }
+  .game-player { grid-template-columns: 1fr auto; gap: 0.2rem 0.6rem; }
+  .game-player .game-track { grid-column: 1 / -1; grid-row: 2; }
+}
+
+/* The front page's charts: larger type and whole phrases, since they carry the story alone. */
+.plain-label { fill: var(--ink-soft); font-size: 15px; }
+.plain-heading { fill: var(--ink); font-size: 16px; font-weight: 600; }
+.plain-value { fill: var(--ink); font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.plain-never { fill: var(--warn); font-size: 15px; font-weight: 600; }
+.plain-tick { fill: var(--ink-faint); font-size: 13px; }
+.plain-bar { stroke: none; fill: var(--ink-faint); }
+.plain-bar.good { fill: var(--good); }
+.plain-bar.warn { fill: var(--warn); }
+.plain-bar.violet { fill: var(--alt); }
+.plain-margin { stroke: var(--ink); stroke-width: 1.5; }
+.plain-truth { stroke: var(--good); stroke-width: 2.5; }
+.plain-dot { fill: var(--good); stroke: var(--paper); stroke-width: 1.5; }
+.sw-good { background: var(--good); }
+.square { fill: var(--line); }
+.square.accent { fill: var(--accent); }
+.square.warn { fill: var(--warn); }
+#idea .card-note, .cards-two .card-note { border-top-color: var(--accent); }
+.cards.cards-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 50rem) { .cards.cards-two { grid-template-columns: 1fr; } }
+.more { font-weight: 600; font-size: 0.95rem; margin-top: 1.1rem; }

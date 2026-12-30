@@ -1,6 +1,7 @@
 # Putting the results site on bandits.peterparker.ca
 
-The site is two pages in `web/`, with no backend, so hosting it is a file upload and one DNS
+The site is three pages in `web/` (`index.html`, the short version for any reader;
+`details.html`, the full results; `architecture.html`, how it is built), with no backend, so hosting it is a file upload and one DNS
 record. `.github/workflows/site.yml` builds it with `tools/site.py` (the portfolio's shared
 site builder; the copy differs only in writing its typographic characters as escapes), checks it, and uploads it on every push to `main` that
 changes the pages, their numbers or the diagrams.

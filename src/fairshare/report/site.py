@@ -528,6 +528,89 @@ def _repository(v: dict[str, str], root: Path) -> None:
     v["built"] = day
 
 
+def _plain(v: dict[str, str], data: dict[str, Any], runs: Runs) -> None:
+    """The front page's numbers: the same runs as the full results, in plain units."""
+    key = str(HORIZON)
+
+    def visits(policy: str, family: str) -> dict[int, float]:
+        rs = runs[("simulate", policy, family)]["runs"]
+        return {int(r["seed"]): float(r["expected_reward_grid"][-1]) for r in rs}
+
+    lost = {
+        (p, f): _per_seed(runs[("simulate", p, f)]["runs"], key)
+        for p in ("fixed-test", *LEARNERS)
+        for f in FAMILIES
+    }
+    saved, gained, random_gain = [], [], []
+    shops = []
+    for number, family in enumerate(FAMILIES, start=1):
+        tag = FAM[family]
+        seeds = sorted(lost[("fixed-test", family)])
+        fixed = np.array([lost[("fixed-test", family)][s] for s in seeds])
+        best = np.array([lost[("linear-thompson", family)][s] for s in seeds])
+        rng = np.random.default_rng(0)
+        draws = rng.integers(0, len(seeds), size=(2_000, len(seeds)))
+        ratio = 1 - best[draws].mean(axis=1) / fixed[draws].mean(axis=1)
+        saved.append(1 - best.mean() / fixed.mean())
+        low, high = np.percentile(ratio, [2.5, 97.5])
+        v[f"saved_{tag}"] = _pct(saved[-1])
+        v[f"saved_{tag}_ci"] = f"{_pct(low)} to {_pct(high)}"
+        test, learn = visits("fixed-test", family), visits("linear-thompson", family)
+        extra = paired_difference(learn, test)
+        v[f"visits_fixed_{tag}"] = _n(over_seeds(test)["mean"])
+        v[f"visits_lts_{tag}"] = _n(over_seeds(learn)["mean"])
+        v[f"extra_{tag}"] = _n(extra["mean"])
+        v[f"extra_{tag}_ci"] = _ci(extra)
+        gained.append(extra["mean"] / over_seeds(test)["mean"])
+        random_gain.append(
+            over_seeds(test)["mean"] / over_seeds(visits("uniform", family))["mean"] - 1
+        )
+        means = {p: float(np.mean(list(lost[(p, family)].values()))) for p in LEARNERS}
+        worst = max(means, key=means.__getitem__)
+        shops.append(
+            {
+                "shop": number,
+                "rows": [
+                    {"label": label, "kind": kind, **_summary(over_seeds(lost[(p, family)]))}
+                    for label, kind, p in (
+                        ("Best learning method", "best", "linear-thompson"),
+                        ("A/B test", "test", "fixed-test"),
+                        ("Worst learning method", "worst", worst),
+                    )
+                ],
+            }
+        )
+    v["saved_low"], v["saved_high"] = _pct(min(saved)), _pct(max(saved))
+    v["extra_pct"] = _pct(float(np.mean(gained)))
+    v["testing_gain_low"] = f"{100 * min(random_gain):.0f}"
+    v["testing_gain_high"] = _pct(max(random_gain))
+    #: Worse than the test under both outcome models, with the paired interval above zero.
+    worse = [
+        p
+        for p in LEARNERS
+        if all(
+            paired_difference(lost[(p, f)], lost[("fixed-test", f)])["ci"][0] > 0
+            for f in FAMILIES
+        )
+    ]
+    v["learners_worse"] = str(len(worse))
+    v["learners_total"] = str(len(LEARNERS))
+    from fairshare.eval.burden import customer_share
+
+    first = runs[("simulate", "linear-thompson", FAMILIES[0])]["runs"]
+    share = customer_share(first, "Rural", HORIZON)
+    burden = burden_over_seeds(first, "Rural", HORIZON)
+    v["rural_cost_share"] = _pct(share * burden["mean"])
+    v["rural_cost_share_ci"] = (
+        f"{_pct(share * burden['ci'][0], 1)} to {_pct(share * burden['ci'][1], 1)}"
+    )
+    v["lag_cd_round"] = _n(round(float(v["lag_fatigue_cd_lgb"].replace(",", "")), -3))
+    data["plain"] = {
+        "shops": shops,
+        "rural": {"customers": round(100 * share), "cost": round(100 * share * burden["mean"])},
+    }
+
+
 def values(root: Path) -> tuple[dict[str, str], dict[str, Any]]:
     """Every string the pages may ask for, and the charts' series."""
     v: dict[str, str] = {}
@@ -540,6 +623,7 @@ def values(root: Path) -> tuple[dict[str, str], dict[str, Any]]:
     _burden(v, data, runs)
     _shifts(v, data, runs, root)
     _gate(v, data, runs, root)
+    _plain(v, data, runs)
     _bench(v, root)
     _repository(v, root)
     return v, data
